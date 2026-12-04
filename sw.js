@@ -1,7 +1,7 @@
 /* Service Worker — المجابيد
    - الصفحة الرئيسية: شبكة أولاً، وإذا السيرفر نايم/بطيء تظهر شاشة تحميل بدل صفحة رندر
    - باقي الملفات: شبكة أولاً ثم الكاش */
-const CACHE = 'majabeed-v20';
+const CACHE = 'majabeed-v21';
 const SHELL = ['/loading.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
 const SKIP = ['/ev', '/send', '/chk', '/download', '/majabeed.apk'];
 
@@ -24,7 +24,7 @@ function loadingPage() {
 self.addEventListener('fetch', e => {
   const req = e.request;
   const url = new URL(req.url);
-  if (req.method !== 'GET' || url.origin !== location.origin || SKIP.includes(url.pathname)) return;
+  if (req.method !== 'GET' || url.origin !== location.origin || SKIP.includes(url.pathname) || url.pathname === '/admin' || url.pathname.indexOf('/admin/') === 0) return;
 
   // فتح اللعبة بعد ما تأكدت شاشة التحميل إن السيرفر صاحي: مرّرها مباشرة بدون أي فحص (يمنع التعليق)
   if (req.mode === 'navigate' && url.searchParams.has('live')) {
