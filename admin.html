@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0d1117">
+<title>لوحة التحكم — المجابيد</title>
+<style>
+:root{--bg:#0d1117;--p:#161b22;--p2:#1c232d;--b:#2a323d;--t:#e6edf3;--m:#8b98a6;--ac:#4c8dff;--ok:#2ea66a;--bad:#e5484d;--warn:#d9a432}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--t);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
+button,input,select{font:inherit;color:inherit}
+.hide{display:none!important}
+/* دخول */
+#login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+.lbox{width:100%;max-width:360px;background:var(--p);border:1px solid var(--b);border-radius:14px;padding:26px 22px}
+.lbox h1{margin:0 0 4px;font-size:21px}.lbox p{margin:0 0 18px;color:var(--m);font-size:13px}
+label{display:block;margin:10px 0 5px;color:var(--m);font-size:13px}
+input,select{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--b);background:#0d1117;outline:none}
+input:focus,select:focus{border-color:var(--ac)}
+.btn{border:1px solid var(--b);background:var(--p2);padding:8px 14px;border-radius:9px;cursor:pointer;transition:.15s}
+.btn:hover{border-color:var(--ac)}
+.btn.pri{background:var(--ac);border-color:var(--ac);color:#fff;width:100%;margin-top:16px;padding:11px}
+.btn.bad{background:#3a1619;border-color:#6b2428;color:#ffb3b6}.btn.bad:hover{border-color:var(--bad)}
+.btn.warn{background:#35290f;border-color:#6b5118;color:#f2d38a}
+.btn.okb{background:#10281c;border-color:#1f5a3b;color:#8ee0b3}
+.btn:disabled{opacity:.5;cursor:default}
+.err{color:#ff9aa0;font-size:13px;min-height:20px;margin-top:10px}
+/* الهيكل */
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;border-bottom:1px solid var(--b);background:var(--p);position:sticky;top:0;z-index:5}
+header h1{margin:0;font-size:18px}
+main{max-width:1180px;margin:0 auto;padding:18px}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.card{background:var(--p);border:1px solid var(--b);border-radius:12px;padding:14px 16px}
+.card small{color:var(--m);display:block;font-size:12.5px}
+.card b{display:block;font-size:26px;margin-top:4px}
+.card b.s{font-size:18px;margin-top:9px;display:flex;align-items:center;gap:8px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--m);display:inline-block}
+.dot.ok{background:var(--ok);box-shadow:0 0 8px var(--ok)}.dot.bad{background:var(--bad);box-shadow:0 0 8px var(--bad)}.dot.warn{background:var(--warn)}
+section{background:var(--p);border:1px solid var(--b);border-radius:12px;margin-bottom:20px;overflow:hidden}
+section>h2{margin:0;padding:13px 16px;font-size:16px;border-bottom:1px solid var(--b);display:flex;justify-content:space-between;align-items:center;gap:8px}
+section>h2 span{color:var(--m);font-weight:400;font-size:13px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:760px}
+th,td{padding:10px 14px;text-align:right;border-bottom:1px solid var(--b);white-space:nowrap;font-size:14px}
+th{color:var(--m);font-weight:600;font-size:12.5px;background:var(--p2)}
+tr:last-child td{border-bottom:0}
+td.id{font-family:Consolas,monospace;direction:ltr;text-align:right;color:#a9c7ff}
+.tag{display:inline-block;padding:2px 9px;border-radius:99px;font-size:12px;border:1px solid var(--b);color:var(--m)}
+.tag.ok{color:#8ee0b3;border-color:#1f5a3b;background:#10281c}.tag.bad{color:#ffb3b6;border-color:#6b2428;background:#2a1215}.tag.warn{color:#f2d38a;border-color:#6b5118;background:#2a210b}.tag.blue{color:#a9c7ff;border-color:#25427a;background:#101b33}
+.act{display:flex;gap:6px}
+.empty{padding:26px;text-align:center;color:var(--m)}
+.note{background:#2a210b;border:1px solid #6b5118;color:#f2d38a;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13.5px}
+/* نافذة الحظر */
+#mod{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
+.mbox{width:100%;max-width:400px;background:var(--p);border:1px solid var(--b);border-radius:14px;padding:20px}
+.mbox h3{margin:0 0 4px;font-size:17px}.mbox p{margin:0 0 6px;color:var(--m);font-size:13px;direction:ltr;text-align:right}
+.mrow{display:flex;gap:8px;margin-top:16px}.mrow .btn{flex:1}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--p2);border:1px solid var(--b);padding:9px 16px;border-radius:99px;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:.25s}
+#toast.on{opacity:1}
+@media(max-width:820px){.cards{grid-template-columns:repeat(2,1fr)}main{padding:12px}header{padding:12px}}
+@media(max-width:420px){.card b{font-size:22px}}
+</style>
+</head>
+<body>
+<div id="login">
+ <form class="lbox" id="lf" autocomplete="on">
+  <h1>لوحة تحكم المجابيد</h1><p>تسجيل دخول الإدارة</p>
+  <label for="u">اسم المستخدم</label><input id="u" name="username" autocomplete="username" required>
+  <label for="p">كلمة المرور</label><input id="p" name="password" type="password" autocomplete="current-password" required>
+  <div class="err" id="le"></div>
+  <button class="btn pri" id="lb" type="submit">دخول</button>
+ </form>
+</div>
+
+<div id="app" class="hide">
+ <header><h1>لوحة تحكم المجابيد</h1><button class="btn" id="out">تسجيل الخروج</button></header>
+ <main>
+  <div class="note hide" id="dbnote"></div>
+  <div class="cards">
+   <div class="card"><small>اللاعبون المتصلون</small><b id="c1">0</b></div>
+   <div class="card"><small>الغرف النشطة</small><b id="c2">0</b></div>
+   <div class="card"><small>حالة السيرفر</small><b class="s"><i class="dot ok"></i><span id="c3">يعمل</span></b><small id="c3s" style="margin-top:4px"></small></div>
+   <div class="card"><small>قاعدة البيانات الخارجية</small><b class="s"><i class="dot" id="c4d"></i><span id="c4">—</span></b></div>
+  </div>
+  <section>
+   <h2>الجلسات واللاعبون <span id="pcount"></span></h2>
+   <div class="tw"><table>
+    <thead><tr><th>رقم اللاعب</th><th>الاسم</th><th>المنصة</th><th>الغرفة</th><th>الدور</th><th>الاتصال</th><th>آخر نبضة</th><th>إجراءات</th></tr></thead>
+    <tbody id="pt"></tbody>
+   </table></div>
+  </section>
+  <section>
+   <h2>المحظورون <span id="bcount"></span></h2>
+   <div class="tw"><table>
+    <thead><tr><th>رقم اللاعب</th><th>الاسم</th><th>السبب</th><th>المدة</th><th>تاريخ الحظر</th><th>إجراءات</th></tr></thead>
+    <tbody id="bt"></tbody>
+   </table></div>
+  </section>
+ </main>
+</div>
+
+<div id="mod" class="hide">
+ <div class="mbox">
+  <h3>حظر لاعب</h3><p id="mid"></p>
+  <label for="mr">سبب الحظر (يظهر للاعب)</label><input id="mr" maxlength="200" placeholder="مثال: إساءة أو غش">
+  <label for="md">مدة الحظر</label>
+  <select id="md"><option value="0">دائم</option><option value="1">يوم واحد</option><option value="3">3 أيام</option><option value="7">7 أيام</option><option value="30">30 يومًا</option></select>
+  <div class="mrow"><button class="btn bad" id="mok">تأكيد الحظر</button><button class="btn" id="mno">إلغاء</button></div>
+ </div>
+</div>
+<div id="toast"></div>
+
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var timer=0,banPid='';
+function toast(t){var e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(function(){e.classList.remove('on')},2200)}
+function api(path,body){
+ var o={credentials:'same-origin',cache:'no-store'};
+ if(body!==undefined){o.method='POST';o.headers={'Content-Type':'application/json','X-Admin':'1'};o.body=JSON.stringify(body)}
+ return fetch('/admin/api/'+path,o).then(function(r){return r.json().catch(function(){return{ok:false}}).then(function(j){j._s=r.status;return j})})}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function td(tr,x,c){var d=el('td',c,x);tr.appendChild(d);return d}
+function tag(x,c){return el('span','tag '+(c||''),x)}
+function dur(ms){var s=Math.floor(ms/1000);if(s<60)return s+' ث';var m=Math.floor(s/60);if(m<60)return m+' د';var h=Math.floor(m/60);if(h<24)return h+' س '+(m%60)+' د';return Math.floor(h/24)+' يوم'}
+function fdate(ms){try{return new Date(ms).toLocaleString('ar-SA')}catch(e){return ''}}
+function showLogin(){$('app').classList.add('hide');$('login').classList.remove('hide');clearInterval(timer);timer=0}
+function showApp(){$('login').classList.add('hide');$('app').classList.remove('hide');if(!timer){poll();timer=setInterval(poll,2000)}}
+$('lf').addEventListener('submit',function(e){
+ e.preventDefault();$('le').textContent='';$('lb').disabled=true;
+ api('login',{u:$('u').value,p:$('p').value}).then(function(j){
+  $('lb').disabled=false;
+  if(j.ok){$('p').value='';showApp()}
+  else $('le').textContent=j._s==429?'محاولات كثيرة، جرّب بعد 10 دقائق':'بيانات الدخول غير صحيحة'
+ }).catch(function(){$('lb').disabled=false;$('le').textContent='تعذر الاتصال بالسيرفر'})});
+$('out').addEventListener('click',function(){api('logout',{}).then(showLogin)});
+function poll(){
+ api('state').then(function(j){
+  if(j._s==401){showLogin();return}
+  if(!j.ok)return;
+  var s=j.stats;
+  $('c1').textContent=s.players;$('c2').textContent=s.rooms;
+  $('c3').textContent='يعمل';$('c3s').textContent='مدة التشغيل: '+dur(s.uptime*1000);
+  var d=s.db,dd=$('c4d'),dt=$('c4'),nt=$('dbnote');
+  if(!d.configured){dd.className='dot warn';dt.textContent='غير مربوطة';nt.textContent='قاعدة البيانات غير مربوطة: الحظر يعمل مؤقتًا فقط ويضيع عند إعادة تشغيل السيرفر. أضف UPSTASH_REDIS_REST_URL و UPSTASH_REDIS_REST_TOKEN في Render.';nt.classList.remove('hide')}
+  else if(d.ok){dd.className='dot ok';dt.textContent='متصلة';nt.classList.add('hide')}
+  else{dd.className='dot bad';dt.textContent='فشل الاتصال';nt.textContent='تعذر الاتصال بقاعدة البيانات: '+(d.err||'');nt.classList.remove('hide')}
+  drawPlayers(j.players);drawBans(j.bans)
+ }).catch(function(){})}
+function drawPlayers(a){
+ var b=$('pt');b.textContent='';$('pcount').textContent=a.length?('('+a.length+')'):'';
+ if(!a.length){var r=el('tr');var c=el('td','empty','لا توجد جلسات حاليًا');c.colSpan=8;r.appendChild(c);b.appendChild(r);return}
+ a.forEach(function(p){
+  var r=el('tr');
+  td(r,p.pid,'id');td(r,p.name);
+  var t=td(r);t.appendChild(tag(p.pf=='apk'?'Android APK':'Web',p.pf=='apk'?'blue':''));
+  td(r,p.room||'—');
+  var ro=td(r);if(p.role)ro.appendChild(tag(p.role=='host'?'مضيف':'لاعب',p.role=='host'?'warn':'')) ;else ro.textContent='—';
+  var st=td(r);st.appendChild(tag(p.status=='online'?'متصل':p.status=='offline'?'منقطع':'خارج غرفة',p.status=='online'?'ok':p.status=='offline'?'bad':''));
+  td(r,p.hbAge==null?'—':'قبل '+dur(p.hbAge));
+  var ac=td(r),w=el('div','act');
+  var k=el('button','btn warn','طرد');k.disabled=!p.room;k.onclick=function(){api('kick',{pid:p.pid}).then(function(j){toast(j.ok?(j.kicked?'تم الطرد':'اللاعب ليس في غرفة'):'فشل الطرد')})};
+  var bn=el('button','btn bad',p.banned?'محظور':'حظر');bn.disabled=p.banned;bn.onclick=function(){openBan(p.pid)};
+  w.appendChild(k);w.appendChild(bn);ac.appendChild(w);b.appendChild(r)})}
+function drawBans(a){
+ var b=$('bt');b.textContent='';$('bcount').textContent=a.length?('('+a.length+')'):'';
+ if(!a.length){var r=el('tr');var c=el('td','empty','لا يوجد محظورون');c.colSpan=6;r.appendChild(c);b.appendChild(r);return}
+ a.forEach(function(x){
+  var r=el('tr');
+  td(r,x.pid,'id');td(r,x.name||'—');td(r,x.reason||'—');
+  var m=td(r);m.appendChild(x.until?tag('حتى '+fdate(x.until),'warn'):tag('دائم','bad'));
+  td(r,x.at?fdate(x.at):'—');
+  var ac=td(r);var u=el('button','btn okb','فك الحظر');u.onclick=function(){api('unban',{pid:x.pid}).then(function(j){toast(j.ok?'تم فك الحظر':'فشل فك الحظر');poll()})};ac.appendChild(u);b.appendChild(r)})}
+function openBan(pid){banPid=pid;$('mid').textContent=pid;$('mr').value='';$('md').value='0';$('mod').classList.remove('hide');$('mr').focus()}
+$('mno').onclick=function(){$('mod').classList.add('hide')};
+$('mok').onclick=function(){
+ var b=$('mok');b.disabled=true;
+ api('ban',{pid:banPid,reason:$('mr').value,days:+$('md').value}).then(function(j){b.disabled=false;$('mod').classList.add('hide');toast(j.ok?(j.warn?'تم الحظر (مؤقت: القاعدة غير مربوطة)':'تم الحظر'):'فشل الحظر: تحقق من قاعدة البيانات');poll()}).catch(function(){b.disabled=false;toast('تعذر الاتصال')})};
+api('state').then(function(j){if(j._s!=401&&j.ok)showApp()}).catch(function(){});
+})();
+</script>
+</body>
+</html>

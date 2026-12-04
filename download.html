@@ -20,7 +20,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:#f4e7c3;font-family:'Cairo',Tahoma,sans-serif;line-height:1.8;overflow-x:hidden}
-body:before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse at 50% -10%,#3a250a 0%,#120c05 45%,#050403 100%)}
+body:before{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(rgba(8,5,3,.62),rgba(8,5,3,.76)),url(dl-wall.jpg) center/cover no-repeat #0b0805}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:980px;margin:0 auto;padding:0 18px}
 header{padding:calc(env(safe-area-inset-top,0px) + 14px) 0 0;display:flex;align-items:center;justify-content:space-between}
@@ -61,6 +61,8 @@ footer{text-align:center;color:#8f8260;font-size:13px;padding:30px 0 calc(env(sa
 .share{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
 .share button{font:700 14px 'Cairo';padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:#1b150b;color:var(--g1);cursor:pointer}
 @media(max-width:760px){.hero{grid-template-columns:1fr;text-align:center}.hero .logo{order:-1;max-width:420px;margin:0 auto}.btns{margin:0 auto}.share{justify-content:center}}
+.btn.yt{background:linear-gradient(135deg,#ff3b30,#c4000b);color:#fff;border:0;box-shadow:0 0 22px #ff2d2d66,0 6px 18px #0008}
+.ytnote{display:none;margin:2px 0 4px;font-size:13.5px;color:#f1dc94;text-align:center;line-height:1.7}
 </style>
 </head>
 <body>
@@ -76,6 +78,8 @@ footer{text-align:center;color:#8f8260;font-size:13px;padding:30px 0 calc(env(sa
    <h1>المجابيد<br>تجمعنا على الورق</h1>
    <p>العب مع أخوياك وأهلك أونلاين في غرف خاصة، أو تحدّى الكمبيوتر بمستويات صعوبة مختلفة. بدون تسجيل وبدون إعلانات مزعجة.</p>
    <div class="btns" id="btns">
+    <a class="btn yt" id="bYt" href="https://www.youtube.com/watch?v=ldoPA1Z0d7k" target="_blank" rel="noopener" style="display:none"><span class="ic">▶️</span><span>مشاهدة الشرح على يوتيوب</span></a>
+    <p class="ytnote" id="ytNote">بعد ما تشوف الشرح ارجع للمتصفح (Safari) وكمّل تثبيت اللعبة.</p>
     <a class="btn" id="bAndroid" href="{{APK}}" download="majabeed.apk"><span class="ic">🤖</span><span>تحميل لأندرويد<small>ملف APK مجاني</small></span></a>
     <a class="btn alt" id="bIos" href="#install"><span class="ic">🍎</span><span>للآيفون<small>تثبيت من المتصفح بدون متجر</small></span></a>
     <a class="btn alt" href="/"><span class="ic">🌐</span><span>العب الحين من المتصفح<small>بدون تحميل</small></span></a>
@@ -146,7 +150,7 @@ footer{text-align:center;color:#8f8260;font-size:13px;padding:30px 0 calc(env(sa
  var ua=navigator.userAgent||'',isIos=/iPhone|iPad|iPod/i.test(ua),isAnd=/Android/i.test(ua);
  var apk=document.getElementById('bAndroid');
  if(apk.getAttribute('href')==='#'||apk.getAttribute('href')===''){apk.style.opacity='.55';apk.onclick=function(e){e.preventDefault();alert('رابط التحميل يجي قريبًا')};document.getElementById('apkNote').textContent='رابط تحميل أندرويد غير جاهز حاليًا.'}
- if(isIos){document.getElementById('boxIos').classList.add('hl');apk.style.display='none';document.getElementById('bIos').classList.remove('alt');document.getElementById('bIos').style.background='linear-gradient(135deg,#f6e27a,#c9a227 45%,#8c6d12 72%,#f3d96b)';document.getElementById('bIos').style.color='#1a1405'}
+ if(isIos){document.getElementById('bYt').style.display='flex';document.getElementById('ytNote').style.display='block';document.getElementById('boxIos').classList.add('hl');apk.style.display='none';document.getElementById('bIos').classList.remove('alt');document.getElementById('bIos').style.background='linear-gradient(135deg,#f6e27a,#c9a227 45%,#8c6d12 72%,#f3d96b)';document.getElementById('bIos').style.color='#1a1405'}
  else if(isAnd){document.getElementById('boxAndroid').classList.add('hl');document.getElementById('bIos').style.display='none'}
  var url=location.origin+'/download';
  document.getElementById('copyBtn').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){b.textContent='✅ تم النسخ'}).catch(function(){prompt('انسخ الرابط:',url)})};
