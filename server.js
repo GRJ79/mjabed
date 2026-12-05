@@ -250,9 +250,10 @@ function adminRoute(req, res, u) {
   if (req.method === 'GET' && (p === '/admin' || p === '/admin/')) {
     const f = path.join(__dirname, 'admin.html');
     if (!fs.existsSync(f)) { res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('admin.html غير موجود بجانب server.js'); }
-    res.writeHead(200, Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Content-Security-Policy': "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'" }, SEC));
+    res.writeHead(200, Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'" }, SEC));
     return fs.createReadStream(f).pipe(res);
   }
+  if (p === '/admin/api/ping') return jsonOut(res, 200, { ok: true }, { 'Cache-Control': 'no-store' });
   if (p === '/admin/api/login' && req.method === 'POST') {
     if (loginBlocked(ip)) return jsonOut(res, 429, { ok: false, error: 'too_many' });
     return readJson(req, (m) => {

@@ -61,6 +61,7 @@ td.id{font-family:Consolas,monospace;direction:ltr;text-align:right;color:#a9c7f
 #toast.on{opacity:1}
 @media(max-width:820px){.cards{grid-template-columns:repeat(2,1fr)}main{padding:12px}header{padding:12px}}
 @media(max-width:420px){.card b{font-size:22px}}
+.wake{background:#2a2410;border:1px solid #6b5a1f;color:#ffd45a;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px;line-height:1.7;text-align:center}.wake i{display:inline-block;width:12px;height:12px;border:2px solid #ffd45a;border-top-color:transparent;border-radius:50%;margin-left:6px;vertical-align:-2px;animation:wsp .9s linear infinite}@keyframes wsp{to{transform:rotate(360deg)}}#lb:disabled{opacity:.5}
 </style>
 </head>
 <body>
@@ -70,6 +71,7 @@ td.id{font-family:Consolas,monospace;direction:ltr;text-align:right;color:#a9c7f
   <label for="u">اسم المستخدم</label><input id="u" name="username" autocomplete="username" required>
   <label for="p">كلمة المرور</label><input id="p" name="password" type="password" autocomplete="current-password" required>
   <div class="err" id="le"></div>
+  <div class="wake" id="wk" style="display:none"></div>
   <button class="btn pri" id="lb" type="submit">دخول</button>
  </form>
 </div>
@@ -128,13 +130,25 @@ function dur(ms){var s=Math.floor(ms/1000);if(s<60)return s+' ث';var m=Math.flo
 function fdate(ms){try{return new Date(ms).toLocaleString('ar-SA')}catch(e){return ''}}
 function showLogin(){$('app').classList.add('hide');$('login').classList.remove('hide');clearInterval(timer);timer=0}
 function showApp(){$('login').classList.add('hide');$('app').classList.remove('hide');if(!timer){poll();timer=setInterval(poll,2000)}}
+var wakeT=0,wakeOn=0,wakeS=0;
+function ping(){var c=new AbortController(),t=setTimeout(function(){c.abort()},8000);
+ return fetch('/admin/api/ping?'+Date.now(),{cache:'no-store',credentials:'same-origin',signal:c.signal}).then(function(r){clearTimeout(t);if(!r.ok)throw 0;return r.json()}).then(function(j){if(!j||!j.ok)throw 0;return 1}).catch(function(){clearTimeout(t);return 0})}
+function wake(re){
+ if(wakeOn)return;wakeOn=1;wakeS=Date.now();$('lb').disabled=true;$('le').textContent='';
+ var w=$('wk');w.style.display='block';
+ var tick=function(){var s=Math.floor((Date.now()-wakeS)/1000);w.innerHTML='<i></i>السيرفر نايم ويصحى الحين، انتظر دقيقة أو دقيقتين وبعدها تقدر تدخل. ('+s+' ث)'};
+ tick();var iv=setInterval(tick,1000);
+ var go=function(){ping().then(function(ok){if(ok){clearInterval(iv);wakeOn=0;w.style.display='none';$('lb').disabled=false;if(re)$('le').textContent='السيرفر جاهز الحين، اضغط «دخول» مرة ثانية';return}setTimeout(go,2500)})};go()}
 $('lf').addEventListener('submit',function(e){
- e.preventDefault();$('le').textContent='';$('lb').disabled=true;
+ e.preventDefault();if(wakeOn)return;$('le').textContent='';$('lb').disabled=true;
  api('login',{u:$('u').value,p:$('p').value}).then(function(j){
   $('lb').disabled=false;
   if(j.ok){$('p').value='';showApp()}
-  else $('le').textContent=j._s==429?'محاولات كثيرة، جرّب بعد 10 دقائق':'بيانات الدخول غير صحيحة'
- }).catch(function(){$('lb').disabled=false;$('le').textContent='تعذر الاتصال بالسيرفر'})});
+  else if(j._s==429)$('le').textContent='محاولات كثيرة، جرّب بعد 10 دقائق';
+  else if(j._s==401||j._s==400)$('le').textContent='بيانات الدخول غير صحيحة';
+  else{wake(1)}
+ }).catch(function(){wake(1)})});
+wake();
 $('out').addEventListener('click',function(){api('logout',{}).then(showLogin)});
 function poll(){
  api('state').then(function(j){
