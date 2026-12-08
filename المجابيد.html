@@ -1104,7 +1104,7 @@ body.wel [data-panel=gameLook] .panel-foot{display:flex!important;flex-direction
 #ld{box-shadow:0 0 0 100vmax #000}
 body:has(#ld[style*="block"]) #menuScreen{visibility:hidden!important}
 .bar:has(.tmr){background:none!important;border:0!important;padding:0!important;min-height:0;height:0}
-.tmr{position:absolute;z-index:7;top:calc(100% + 14px);right:-23.5%;width:calc(var(--W)*.135);height:calc(var(--W)*.135);display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 4px #000c)}
+.tmr{position:fixed;z-index:60;left:50%;margin-left:calc(var(--W)*-.0675);bottom:calc(env(safe-area-inset-bottom,0px) + 10px);width:calc(var(--W)*.135);height:calc(var(--W)*.135);display:flex;align-items:center;justify-content:center;filter:drop-shadow(0 2px 4px #000c)}
 .tmr svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 .tmr .tb{fill:#000d;stroke:#ffffff26;stroke-width:4}
 .tmr .tf{fill:none;stroke:#8d8d8d;stroke-width:4;stroke-linecap:round}
@@ -1925,7 +1925,7 @@ function ecF(f){var o={};for(var k in f)o[k]=f[k].map(ec);return o}
 function decF(f){var o={};for(var k in f)o[k]=f[k].map(dc);return o}
 function lsnd(k){NET.lsf=NET.lsf||{};NET.lsf[k]=Date.now();try{if(!CSND&&CSK.test(k))return;SND[k]()}catch(e){}}
 function gpred(kind,ci,g,ic){var c=S.h[0].splice(ci,1)[0];if(!c)return;
- if(kind=='brn'){lsnd('burn');c.e=c.r;(S.f[c.r]=S.f[c.r]||[]).push(c);S.t=1;S.ph='p';S.tl=0}
+ if(kind=='brn'){lsnd('burn');c.e=c.r;(S.f[c.r]=S.f[c.r]||[]).push(c);S.t=1;S.lp=0;S.ph='p';S.tl=0}
  else{var a=g.k=='f'?S.f[g.x]:S.p[g.x];if(!a||!a.length){S.h[0].splice(ci,0,c);return}lsnd(!c.r?'joker':(ic?'ic':'throw'));lsnd('r'+(c.r||0));c.e=tp(a);c.j=[rnd(-16,16)|0,rnd(-6,6)|0,rnd(-6,6)|0];a.push(c);S.src=g;S.t=0;S.lp=0;S.ph='w';S.tl=S.tw}
  S.sel=-1;var pa=NET.lsq;setTimeout(function(){if(NET.role=='g'&&NET.lsq==pa)snd({m:'sync'},NET.hostId||'*')},1800)}
 
@@ -2015,7 +2015,7 @@ function tblPrev(on){var st=document.getElementById('st'),app=document.getElemen
 function tblBtn(){var s=document.querySelector('#ax .sec');if(s&&!s.querySelector('.pvb'))s.insertAdjacentHTML('beforeend','<button class="bt pvb" onclick="tblPrev(1)">👁 معاينة الطاولة</button>')}
 try{ap()}catch(e){}
 /* ===== v24: فحص التحديثات ===== */
-var APP_BUILD=20,APP_VER='3.15';
+var APP_BUILD=21,APP_VER='3.2';
 (function(){var e=document.getElementById('verln');if(e)e.textContent='الإصدار '+APP_VER})();
 function isNative(){try{return !!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform())}catch(e){return false}}
 function updModal(j,force){var e=document.getElementById('upm');if(!e){e=document.createElement('div');e.id='upm';e.className='ov';e.style.cssText='display:flex;z-index:64';document.body.appendChild(e)}
@@ -2645,7 +2645,7 @@ window.nd=function(s){return String(s==null?'':s).replace(/[٠-٩]/g,function(c)
 var standalone=false;try{standalone=!!navigator.standalone}catch(e){}
 if(standalone)document.body.classList.add('stdalone');
 function fsHelp(){var e=document.getElementById('fsh');if(!e){e=document.createElement('div');e.id='fsh';
- e.innerHTML='<div class="bx"><b>ملء الشاشة على الآيفون</b>سفاري ما يسمح بملء الشاشة من داخل الصفحة. عشان تلعب بملء الشاشة:<ol><li>اضغط زر المشاركة <span style="font-size:18px">⬆️</span> أسفل سفاري</li><li>اختر «إضافة إلى الشاشة الرئيسية»</li><li>افتح اللعبة من الأيقونة الجديدة</li></ol><button class="bt" id="fshx">تمام</button></div>';
+ e.innerHTML='<div class="bx"><b>إخفاء أشرطة سفاري</b>سفاري ما يسمح بملء الشاشة من داخل الصفحة، لكن تقدر تخفي الشريط عشان تلعب بأفضل تجربة:<ol><li>اضغط <b style="display:inline;font-size:15px">aA</b> في شريط العنوان</li><li>اختر «إخفاء شريط الأدوات»</li><li>لو حبيت ترجعه اضغط على الحافة العلوية للشاشة</li></ol><button class="bt" id="fshx">تمام</button></div>';
  document.body.appendChild(e);e.addEventListener('click',function(ev){if(ev.target===e||ev.target.id=='fshx')e.style.display='none'})}
  e.style.display='flex'}
 var _fs=fs;

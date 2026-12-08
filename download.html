@@ -78,10 +78,10 @@ footer{text-align:center;color:#8f8260;font-size:13px;padding:30px 0 calc(env(sa
    <h1>المجابيد<br>تجمعنا على الورق</h1>
    <p>العب مع أخوياك وأهلك أونلاين في غرف خاصة، أو تحدّى الكمبيوتر بمستويات صعوبة مختلفة. بدون تسجيل وبدون إعلانات مزعجة.</p>
    <div class="btns" id="btns">
+    <!-- غيّر رابط الفيديو التالي إلى فيديو إخفاء شريط سفاري -->
+    <p class="ytnote" id="ytNote">عشان تاخذ أفضل تجربة من اللعبة شاهد هذا الشرح (30 ثانية)</p>
     <a class="btn yt" id="bYt" href="https://www.youtube.com/watch?v=ldoPA1Z0d7k" target="_blank" rel="noopener" style="display:none"><span class="ic">▶️</span><span>مشاهدة الشرح على يوتيوب</span></a>
-    <p class="ytnote" id="ytNote">بعد ما تشوف الشرح ارجع للمتصفح (Safari) وكمّل تثبيت اللعبة.</p>
     <a class="btn" id="bAndroid" href="{{APK}}" download="majabeed.apk"><span class="ic">🤖</span><span>تحميل لأندرويد<small>ملف APK مجاني</small></span></a>
-    <a class="btn alt" id="bIos" href="#install"><span class="ic">🍎</span><span>للآيفون<small>تثبيت من المتصفح بدون متجر</small></span></a>
     <a class="btn alt" href="/"><span class="ic">🌐</span><span>العب الحين من المتصفح<small>بدون تحميل</small></span></a>
    </div>
    <div class="note" id="apkNote"></div>
@@ -124,12 +124,12 @@ footer{text-align:center;color:#8f8260;font-size:13px;padding:30px 0 calc(env(sa
     </ol>
    </div>
    <div class="box" id="boxIos">
-    <h3>🍎 آيفون</h3>
+    <h3>🍎 آيفون: أفضل تجربة</h3>
     <ol>
-     <li>افتح هذا الرابط في <b>Safari</b> (مو كروم).</li>
-     <li>اضغط زر المشاركة <b>⬆️</b> تحت.</li>
-     <li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم «إضافة».</li>
-     <li>افتح اللعبة من أيقونتها، وتشتغل مثل أي تطبيق.</li>
+     <li>افتح اللعبة في <b>Safari</b>.</li>
+     <li>اضغط <b dir="ltr">aA</b> في شريط العنوان.</li>
+     <li>اختر <b>«إخفاء شريط الأدوات»</b>.</li>
+     <li>لو حبيت ترجعه اضغط على الحافة العلوية للشاشة.</li>
     </ol>
    </div>
   </div>
@@ -150,8 +150,8 @@ footer{text-align:center;color:#8f8260;font-size:13px;padding:30px 0 calc(env(sa
  var ua=navigator.userAgent||'',isIos=/iPhone|iPad|iPod/i.test(ua),isAnd=/Android/i.test(ua);
  var apk=document.getElementById('bAndroid');
  if(apk.getAttribute('href')==='#'||apk.getAttribute('href')===''){apk.style.opacity='.55';apk.onclick=function(e){e.preventDefault();alert('رابط التحميل يجي قريبًا')};document.getElementById('apkNote').textContent='رابط تحميل أندرويد غير جاهز حاليًا.'}
- if(isIos){document.getElementById('bYt').style.display='flex';document.getElementById('ytNote').style.display='block';document.getElementById('boxIos').classList.add('hl');apk.style.display='none';document.getElementById('bIos').classList.remove('alt');document.getElementById('bIos').style.background='linear-gradient(135deg,#f6e27a,#c9a227 45%,#8c6d12 72%,#f3d96b)';document.getElementById('bIos').style.color='#1a1405'}
- else if(isAnd){document.getElementById('boxAndroid').classList.add('hl');document.getElementById('bIos').style.display='none'}
+ if(isIos){document.getElementById('bYt').style.display='flex';document.getElementById('ytNote').style.display='block';document.getElementById('boxIos').classList.add('hl');apk.style.display='none';}
+ else if(isAnd){document.getElementById('boxAndroid').classList.add('hl')}
  var url=location.origin+'/download';
  document.getElementById('copyBtn').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){b.textContent='✅ تم النسخ'}).catch(function(){prompt('انسخ الرابط:',url)})};
  document.getElementById('shareBtn').onclick=function(){if(navigator.share)navigator.share({title:'المجابيد',text:'حمّل لعبة المجابيد وتعال العب معنا 🃏',url:url}).catch(function(){});else document.getElementById('copyBtn').click()};
