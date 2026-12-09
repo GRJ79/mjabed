@@ -93,6 +93,19 @@ td.id{font-family:Consolas,monospace;direction:ltr;text-align:right;color:#a9c7f
     <tbody id="pt"></tbody>
    </table></div>
   </section>
+  <div class="cards">
+   <div class="card"><small>كل اللاعبين (أونلاين)</small><b id="u1">0</b></div>
+   <div class="card"><small>تطبيق / متصفح</small><b id="u2">0 / 0</b></div>
+   <div class="card"><small>نشطون آخر 24 ساعة</small><b id="u3">0</b></div>
+   <div class="card"><small>جدد آخر 24 ساعة</small><b id="u4">0</b></div>
+  </div>
+  <section>
+   <h2>سجل اللاعبين <span id="ucount"></span></h2>
+   <div class="tw"><table>
+    <thead><tr><th>رقم اللاعب</th><th>الاسم</th><th>المنصة</th><th>أول ظهور</th><th>آخر ظهور</th></tr></thead>
+    <tbody id="ut"></tbody>
+   </table></div>
+  </section>
   <section>
    <h2>المحظورون <span id="bcount"></span></h2>
    <div class="tw"><table>
@@ -161,7 +174,7 @@ function poll(){
   if(!d.configured){dd.className='dot warn';dt.textContent='غير مربوطة';nt.textContent='قاعدة البيانات غير مربوطة: الحظر يعمل مؤقتًا فقط ويضيع عند إعادة تشغيل السيرفر. أضف UPSTASH_REDIS_REST_URL و UPSTASH_REDIS_REST_TOKEN في Render.';nt.classList.remove('hide')}
   else if(d.ok){dd.className='dot ok';dt.textContent='متصلة';nt.classList.add('hide')}
   else{dd.className='dot bad';dt.textContent='فشل الاتصال';nt.textContent='تعذر الاتصال بقاعدة البيانات: '+(d.err||'');nt.classList.remove('hide')}
-  drawPlayers(j.players);drawBans(j.bans)
+  drawPlayers(j.players);drawBans(j.bans);if(j.users)drawUsers(j.users)
  }).catch(function(){})}
 function drawPlayers(a){
  var b=$('pt');b.textContent='';$('pcount').textContent=a.length?('('+a.length+')'):'';
@@ -178,6 +191,12 @@ function drawPlayers(a){
   var k=el('button','btn warn','طرد');k.disabled=!p.room;k.onclick=function(){api('kick',{pid:p.pid}).then(function(j){toast(j.ok?(j.kicked?'تم الطرد':'اللاعب ليس في غرفة'):'فشل الطرد')})};
   var bn=el('button','btn bad',p.banned?'محظور':'حظر');bn.disabled=p.banned;bn.onclick=function(){openBan(p.pid)};
   w.appendChild(k);w.appendChild(bn);ac.appendChild(w);b.appendChild(r)})}
+function drawUsers(u){
+ $('u1').textContent=u.total;$('u2').textContent=u.apk+' / '+u.web;$('u3').textContent=u.act24;$('u4').textContent=u.new24;
+ $('ucount').textContent=u.total?('(آخر '+u.list.length+' من '+u.total+')'):'';
+ var b=$('ut');b.textContent='';
+ if(!u.list.length){var r=el('tr');var c=el('td','empty','لا يوجد لاعبون مسجلون بعد');c.colSpan=5;r.appendChild(c);b.appendChild(r);return}
+ u.list.forEach(function(x){var r=el('tr');td(r,x.pid,'id');td(r,x.name);var t=td(r);t.appendChild(tag(x.pf=='apk'?'Android APK':'Web',x.pf=='apk'?'blue':''));td(r,x.f?fdate(x.f):'—');td(r,x.l?fdate(x.l):'—');b.appendChild(r)})}
 function drawBans(a){
  var b=$('bt');b.textContent='';$('bcount').textContent=a.length?('('+a.length+')'):'';
  if(!a.length){var r=el('tr');var c=el('td','empty','لا يوجد محظورون');c.colSpan=6;r.appendChild(c);b.appendChild(r);return}

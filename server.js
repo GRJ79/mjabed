@@ -163,11 +163,48 @@ function banOf(pid) {
 }
 const banInfo = (b) => ({ reason: b.reason || '', until: b.until || 0 });
 const cleanPid = (v) => String(v || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+/* ---- سجل اللاعبين الأونلاين (دائم في Upstash): الرقم، الاسم، المنصة، أول وآخر ظهور. بدون IP ---- */
+const users = new Map();                      /* pid → {n, pf, f, l} */
+const usersDirty = new Set();
+let usersLoaded = false;
+function usersLoad() {
+  if (!DB.on) { usersLoaded = true; return; }
+  dbCmd(['HGETALL', 'mj:users'], (e, arr) => {
+    if (e) { setTimeout(usersLoad, 20000).unref(); return; }
+    for (let i = 0; i + 1 < (arr || []).length; i += 2) {
+      let v = null; try { v = JSON.parse(arr[i + 1]); } catch (x) {}
+      if (!v) continue;
+      const cur = users.get(arr[i]);
+      if (!cur) users.set(arr[i], v);
+      else { cur.f = Math.min(cur.f || Date.now(), v.f || Date.now()); if (!cur.n && v.n) cur.n = v.n; }
+    }
+    usersLoaded = true;
+  });
+}
+usersLoad();
+function usersFlush() {
+  if (!DB.on || !usersLoaded || !usersDirty.size) return;
+  const args = ['HSET', 'mj:users']; const sent = [];
+  usersDirty.forEach((pid) => { const u = users.get(pid); if (u && sent.length < 50) { args.push(pid, JSON.stringify(u)); sent.push(pid); } });
+  if (!sent.length) return;
+  dbCmd(args, (e) => { if (!e) sent.forEach((pid) => usersDirty.delete(pid)); });
+}
+setInterval(usersFlush, 20000).unref();
+function recordUser(p) {
+  if (!p || !p.pid) return;
+  const now = Date.now();
+  let u = users.get(p.pid);
+  if (!u) { u = { n: '', pf: p.pf || 'web', f: now, l: now }; users.set(p.pid, u); usersDirty.add(p.pid); }
+  if (p.name && p.name !== u.n) { u.n = p.name; usersDirty.add(p.pid); }
+  if (p.pf && p.pf !== u.pf) { u.pf = p.pf; usersDirty.add(p.pid); }
+  if (now - u.l > 600000) { u.l = now; usersDirty.add(p.pid); } else if (now > u.l) u.l = now;
+}
 function touch(pid, patch) {
   if (!pid) return null;
   let p = players.get(pid);
   if (!p) { p = { pid, name: '', pf: 'web', ip: '', room: '', id: '', host: false, lastHb: 0, seen: Date.now(), first: Date.now() }; players.set(pid, p); }
   Object.assign(p, patch); p.seen = Date.now();
+  recordUser(p);
   return p;
 }
 const ipOf = (req) => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'x').split(',')[0].trim();
@@ -241,7 +278,16 @@ function adminState() {
   list.sort((a, b) => (a.status === 'online' ? 0 : 1) - (b.status === 'online' ? 0 : 1) || a.seen - b.seen);
   const bl = [];
   bans.forEach((b, pid) => { if (banOf(pid)) bl.push({ pid, name: b.name || '', reason: b.reason, until: b.until, at: b.at }); });
-  return { stats: { players: live, rooms: rms, uptime: Math.floor((now - STARTED_AT) / 1000), server: 'ok', db: { configured: DB.on, ok: DB.ok, err: DB.err } }, players: list, bans: bl };
+  const day = 86400000, ul = []; let ua = 0, uw = 0, un = 0, u24 = 0, u7 = 0;
+  users.forEach((u, pid) => {
+    if (u.pf === 'apk') ua++; else uw++;
+    if (now - (u.f || 0) < day) un++;
+    if (now - (u.l || 0) < day) u24++;
+    if (now - (u.l || 0) < 7 * day) u7++;
+    ul.push({ pid, name: u.n || '—', pf: u.pf, f: u.f || 0, l: u.l || 0 });
+  });
+  ul.sort((a, b) => b.l - a.l);
+  return { users: { total: users.size, apk: ua, web: uw, new24: un, act24: u24, act7: u7, list: ul.slice(0, 200) }, stats: { players: live, rooms: rms, uptime: Math.floor((now - STARTED_AT) / 1000), server: 'ok', db: { configured: DB.on, ok: DB.ok, err: DB.err } }, players: list, bans: bl };
 }
 function adminRoute(req, res, u) {
   const p = u.pathname;

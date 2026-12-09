@@ -85,7 +85,7 @@ footer{text-align:center;color:#8f8260;font-size:13px;padding:30px 0 calc(env(sa
    <div class="btns" id="btns">
     <!-- غيّر رابط الفيديو التالي إلى فيديو إخفاء شريط سفاري -->
     <p class="ytnote" id="ytNote">عشان تاخذ أفضل تجربة من اللعبة شاهد هذا الشرح (30 ثانية)</p>
-    <a class="btn yt" id="bYt" href="https://www.youtube.com/watch?v=bXXwyI71x4E" target="_blank" rel="noopener" style="display:none"><span class="ic">▶️</span><span>مشاهدة الشرح على يوتيوب</span></a>
+    <a class="btn yt" id="bYt" href="https://www.youtube.com/watch?v=ldoPA1Z0d7k" target="_blank" rel="noopener" style="display:none"><span class="ic">▶️</span><span>مشاهدة الشرح على يوتيوب</span></a>
     <a class="btn" id="bAndroid" href="majabeed.apk" download="majabeed.apk"><span class="ic">🤖</span><span>تحميل لأندرويد<small>ملف APK مجاني</small></span></a>
     <a class="btn alt" id="bPlay" href="#" onclick="return playNow(event)"><span class="ic">🌐</span><span>العب الحين من المتصفح<small>بدون تحميل</small></span></a>
    </div>
@@ -165,7 +165,7 @@ function playNow(e){if(e)e.preventDefault();if(AWAKE){location.href=GAME;return 
  var apk=document.getElementById('bAndroid');
  if(apk.getAttribute('href')==='#'||apk.getAttribute('href')===''){apk.style.opacity='.55';apk.onclick=function(e){e.preventDefault();alert('رابط التحميل يجي قريبًا')};document.getElementById('apkNote').textContent='رابط تحميل أندرويد غير جاهز حاليًا.'}
  if(isIos){document.getElementById('bYt').style.display='flex';document.getElementById('ytNote').style.display='block';document.getElementById('boxIos').classList.add('hl');apk.style.display='none';}
- else if(isAnd){document.getElementById('boxAndroid').classList.add('hl')}
+ else if(isAnd){document.getElementById('boxAndroid').classList.add('hl');var bp=document.getElementById('bPlay');if(bp)bp.style.display='none'}
  var url=location.href.split('#')[0];
  document.getElementById('copyBtn').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){b.textContent='✅ تم النسخ'}).catch(function(){prompt('انسخ الرابط:',url)})};
  document.getElementById('shareBtn').onclick=function(){if(navigator.share)navigator.share({title:'المجابيد',text:'حمّل لعبة المجابيد وتعال العب معنا 🃏',url:url}).catch(function(){});else document.getElementById('copyBtn').click()};
