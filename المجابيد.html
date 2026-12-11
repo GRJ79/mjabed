@@ -1724,7 +1724,7 @@ const SL=[[50.7,64.9],[87.8,52.4],[51,38.9],[13.3,52.4]],NP=[[50,75.4],[96.4,43]
 ab=(x,y,h,s)=>`<div class="ab" style="left:${x}%;top:${y}%;${s||''}">${h}</div>`;
 /*PVSTART*/
 /* ===== v23: الكومة المأكولة تنتقل فوق مشروع اللي نزل عليها، وتنتقل للي يقاطع، وتثبت بانتهاء الوقت ===== */
-var PVK={k:'',t0:0,o:null,d:null},PV_DL=1.05,PV_DUR=1.25;
+var PVK={k:'',t0:0,o:null,d:null},PV_DL=.88,PV_DUR=.85;
 function pva(q){var a=S.p[q];return(S.ph=='w'&&S.src&&S.src.k=='p'&&S.src.x==q&&a.length)?a.slice(0,a.length-run(a).length):a}
 function pvTf(q){return q%2?'translate(-50%,-50%) rotate(0deg) scale(.92)':'translate(-50%,-50%) rotate(90deg) scale('+(q?.82:1)+')'}
 function pvTq(q){return q%2?'translate(-50%,-50%) rotate(0turn) scale(.92)':'translate(-50%,-50%) rotate(.25turn) scale('+(q?.82:1)+')'}
@@ -1747,7 +1747,7 @@ function pend(nw,thc,th,thr){
  var lb=[t.r?'':RN[t.e]+' بجوكر',n>1?'×'+n:''].filter(Boolean).join(' ');
  var st=mv?'left:'+o2.x+'%;top:'+o2.y+'%;transform:'+o2.tf+';--ox:'+o2.x+'%;--oy:'+o2.y+'%;--ot:'+o2.tf+';--px:'+d.x+'%;--py:'+d.y+'%;--pt:'+d.tq+';animation:pmv '+PV_DUR+'s cubic-bezier(.45,0,.25,1) both;animation-delay:'+(PV_DL-el).toFixed(2)+'s':'left:'+d.x+'%;top:'+d.y+'%;transform:'+d.tf;
  return'<div class="ab pend" style="'+st+'"><div class="cd f'+(j?' jk':'')+cls+'" data-cid="'+t.id+'" style="'+(orgP&&oq%2==0?thr:th)+';background-image:url('+ff(t)+')">'+(lb?'<small>'+lb+'</small>':'')+'</div></div>'}
-(function(){var s=document.createElement('style');s.textContent='@keyframes pmv{from{left:var(--ox);top:var(--oy);transform:var(--ot)}to{left:var(--px);top:var(--py);transform:var(--pt)}}.ab.pend{z-index:5}.ab.pend .cd.f{filter:drop-shadow(0 0 9px #ffd45a) drop-shadow(0 3px 4px #000c)}';document.head.appendChild(s)})();
+(function(){var s=document.createElement('style');s.textContent='@keyframes pmv{from{left:var(--ox);top:var(--oy);transform:var(--ot)}to{left:var(--px);top:var(--py);transform:var(--pt)}}@keyframes pglow{from{transform:scale(1.04);filter:drop-shadow(0 0 5px #fff) drop-shadow(0 0 12px #ffd45a) drop-shadow(0 0 20px #ffb300)}to{transform:scale(1.13);filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 20px #ffe27a) drop-shadow(0 0 34px #ffb300)}}.ab.pend{z-index:5}.ab.pend .cd.f{filter:drop-shadow(0 0 8px #fff) drop-shadow(0 0 16px #ffd45a)}.ab.pend .cd.f:not(.th):not(.nw):not(.slam){animation:pglow .7s ease-in-out infinite alternate}';document.head.appendChild(s)})();
 /*PVEND*/
 function fpos(r){const i=r-1,y=43.4+((i/5)|0)*5.4+2.7;return{x:23+(i%5)*11.2+5.6+(i>9?11.2:0),y,a:0,s:.82+(y-43.4)/16.2*.14}}
 const SU=['CLUB','DIAMOND','HEART','SPADE'],ff=c=>F[c.r?SU[c.s]+'-'+c.r+(c.r>10?'-'+['JACK','QUEEN','KING'][c.r-11]:''):'JOKER-'+(2+(c.s&1))];
