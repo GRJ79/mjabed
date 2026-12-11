@@ -563,6 +563,7 @@ const server = http.createServer((req, res) => {
           '📩 بلاغ جديد من لعبة المجابيد',
           '',
           '👤 اللاعب: ' + name,
+          (cleanPid(m.pid) ? '🆔 رقم اللاعب: ' + cleanPid(m.pid) : ''),
           '📌 النوع: ' + (type === 'problem' ? 'مشكلة 🐞' : 'اقتراح 💡'),
           '📱 الإصدار: ' + (clip(m.ver, 20) || '-') + ' | ' + (clip(m.platform, 20) || '-'),
           (clip(m.room, 10) ? '🔑 الغرفة: ' + clip(m.room, 10) : ''),
