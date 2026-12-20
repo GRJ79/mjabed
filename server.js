@@ -218,6 +218,7 @@ function roomPresenceSweep() {
         h.gone = true; r.gs.add(id);
         const msg = { m: 'ev', ev: 'gone', id: id, pz: (r.host === id && r.hpz) ? 1 : 0 };
         r.clients.forEach((cr, cid) => { if (cid !== id) sendSSE(cr, msg); });
+        vmEv(r, msg);
       }
     });
   });
@@ -346,10 +347,37 @@ function adminRoute(req, res, u) {
 
 function getRoom(code) {
   let r = rooms.get(code);
-  if (!r) { r = { clients: new Map(), hb: new Map(), gs: new Set(), host: '', hpz: 0 }; rooms.set(code, r); }
+  if (!r) { r = { clients: new Map(), hb: new Map(), gs: new Set(), host: '', hpz: 0, keep: null, kep: -1, kclaim: null, delT: null }; rooms.set(code, r); }
   return r;
 }
 function sendSSE(res, obj) { try { res.write('data: ' + JSON.stringify(obj) + '\n\n'); } catch (e) {} }
+
+/* ===== مضيف السيرفر: اللعبة نفسها تشتغل هنا بدل جوال صاحب الغرفة ===== */
+let SRVHOST = null;
+try { SRVHOST = require('./srvhost'); SRVHOST.loadGame(); } catch (e) { SRVHOST = null; console.log('srvhost off: ' + (e && e.message)); }
+const MAX_VM = +(process.env.MAX_VM || 300);
+let vmCount = 0;
+function vmOut(r, m, to) {
+  if (to === '*') r.clients.forEach((cr) => sendSSE(cr, m));
+  else { const cr = r.clients.get(to); if (cr) sendSSE(cr, m); }
+}
+function vmKill(r) { if (r && r.vm) { try { r.vm.destroy(); } catch (e) {} r.vm = null; vmCount = Math.max(0, vmCount - 1); } }
+function vmEv(r, m) { if (r && r.vm) r.vm.recv(m); }
+const cleanId = (x) => String(x || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+function cleanCfg(r, code, id, b) {
+  const ids = new Set();
+  const four = (a) => { const o = [null, null, null, null]; if (Array.isArray(a)) for (let i = 0; i < 4; i++) { const v = cleanId(a[i]); if (v) { o[i] = v; ids.add(v); } } return o; };
+  const slots = four(b.slots), specs = four(b.specs);
+  if (slots[0] !== id) return null;
+  const mem = {};
+  ids.forEach((k) => { const m = b.mem && b.mem[k]; if (!m) return; mem[k] = { id: k, name: clip(m.name, 12) || 'لاعب', av: Math.max(0, Math.min(99, +m.av || 0)), rank: +m.rank || 0 }; });
+  if (!mem[id]) return null;
+  for (let i = 0; i < 4; i++) { if (slots[i] && !mem[slots[i]]) slots[i] = null; if (specs[i] && !mem[specs[i]]) specs[i] = null; }
+  const rr = b.rules || {};
+  const rules = { vs: rr.vs == 1 ? 1 : 2, tw: [3, 5, 7].indexOf(+rr.tw) >= 0 ? +rr.tw : 5, H: Math.max(4, Math.min(9, +rr.H || 7)), J: Math.max(0, Math.min(24, +rr.J || 12)), mode: rr.mode ? 1 : 0, tn: [clip((rr.tn || [])[0], 20) || 'فريقنا', clip((rr.tn || [])[1], 20) || 'الخصوم'] };
+  const tn = Array.isArray(b.tn) ? [clip(b.tn[0], 20) || rules.tn[0], clip(b.tn[1], 20) || rules.tn[1]] : rules.tn;
+  return { vid: 'srv-' + code, room: code, admin: id, lv: [1, 2, 3].indexOf(+b.lv) >= 0 ? +b.lv : 1, mem, slots, specs, rules, tn, ep: 1000 };
+}
 
 /* السيرفر القديم: نقفله ونعرض رسالة انتقال (يشتغل لو الدومين من القائمة، ويمكن تغييرها من متغير OLD_HOSTS في رندر) */
 const OLD_HOSTS = (process.env.OLD_HOSTS || 'mjabed.onrender.com').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
@@ -480,13 +508,49 @@ const server = http.createServer((req, res) => {
     if (u.query.bye === '1') { r.hb.delete(id); r.gs.delete(id); return jsonOut(res, 200, { ok: true, v: 2 }, CORS); }
     r.hb.set(id, { t: now, gone: false, hbs: true });
     const isHost = u.query.h === '1';
-    if (isHost) {
+    if (isHost && !r.vm) {
       r.hpz = u.query.pz === '1' ? 1 : 0;
       if (r.host !== id) { const prev = r.host; r.host = id; if (prev) r.clients.forEach((cr, cid) => { if (cid !== id) sendSSE(cr, { m: 'ev', ev: 'nh', id: id }); }); }
     }
-    if (r.gs.delete(id)) r.clients.forEach((cr, cid) => { if (cid !== id) sendSSE(cr, { m: 'ev', ev: 'back', id: id }); });
+    if (r.gs.delete(id)) { r.clients.forEach((cr, cid) => { if (cid !== id) sendSSE(cr, { m: 'ev', ev: 'back', id: id }); }); vmEv(r, { m: 'ev', ev: 'back', id: id }); }
     if (pid) touch(pid, { room: code, id: id, host: r.host === id, lastHb: now, name: clip(u.query.nm, 30) || undefined, pf: u.query.pf === 'apk' ? 'apk' : 'web', ip: ipOf(req) });
     return jsonOut(res, 200, { ok: true, v: 2 }, CORS);
+  }
+
+  /* اللعبة المحفوظة للغرفة: أول لاعب يرجع يحجزها ويصير المضيف */
+  if (req.method === 'GET' && u.pathname === '/keep') {
+    const kr = rooms.get(String(u.query.room || '').trim()), kid = String(u.query.id || '').trim();
+    if (kr && kr.vm) { const inf = kr.vm.info() || {}; return jsonOut(res, 200, { ok: true, has: inf.on ? 1 : 0, n: Math.max(1, kr.clients.size), srv: 1 }, CORS); }
+    if (!kr || !kr.keep) return jsonOut(res, 200, { ok: true, has: 0 }, CORS);
+    const now = Date.now(), n = Array.from(kr.clients.keys()).filter(x => x !== kid).length;
+    const held = kr.kclaim && kr.kclaim.id !== kid && now - kr.kclaim.t < 20000;
+    if (u.query.claim === '1' && kid && !n && !held) {
+      kr.kclaim = { id: kid, t: now };
+      return jsonOut(res, 200, { ok: true, has: 1, n: 0, grant: 1, d: kr.keep }, CORS);
+    }
+    return jsonOut(res, 200, { ok: true, has: 1, n: n, held: held ? 1 : 0, slots: kr.keep.slots || [] }, CORS);
+  }
+
+  /* هل السيرفر يقدر يكون المضيف؟ */
+  if (req.method === 'GET' && u.pathname === '/srvok') return jsonOut(res, 200, { ok: SRVHOST ? 1 : 0, build: SRVHOST ? SRVHOST.loadGame().build : 0 }, CORS);
+  /* صاحب الغرفة يبدأ اللعبة: السيرفر يصير المضيف */
+  if (req.method === 'POST' && u.pathname === '/srvgo') {
+    const code = String(u.query.room || '').trim(), id = cleanId(u.query.id);
+    return readJson(req, (b) => {
+      const r = rooms.get(code);
+      if (!SRVHOST || !r || !id || !r.clients.has(id)) return jsonOut(res, 200, { ok: 0, why: 'room' }, CORS);
+      if (r.vm) { const inf = r.vm.info() || {}; if (inf.on) return jsonOut(res, 200, { ok: 0, why: 'busy' }, CORS); vmKill(r); }
+      if (vmCount >= MAX_VM) return jsonOut(res, 200, { ok: 0, why: 'full' }, CORS);
+      const cfg = b && cleanCfg(r, code, id, b);
+      if (!cfg) return jsonOut(res, 200, { ok: 0, why: 'cfg' }, CORS);
+      try {
+        r.keep = null; r.kclaim = null;
+        r.host = cfg.vid; r.hpz = 0;
+        r.vm = SRVHOST.createHost(code, cfg, (m, to) => vmOut(r, m, to), (e) => console.log('[vm ' + code + '] ' + e));
+        vmCount++;
+      } catch (e) { console.log('srvgo error ' + (e && e.stack)); vmKill(r); return jsonOut(res, 200, { ok: 0, why: 'err' }, CORS); }
+      return jsonOut(res, 200, { ok: 1, vid: cfg.vid }, CORS);
+    });
   }
 
   /* من المتصل بالغرفة الحين؟ (تستخدمه اللعبة لتعرف إن المضيف فصل فعلًا) */
@@ -520,10 +584,12 @@ const server = http.createServer((req, res) => {
     }, CORS));
     res.write('retry: 1500\n\n');
     const r = getRoom(code);
+    if (r.delT) { clearTimeout(r.delT); r.delT = null; }
+    if (r.vm) r.vm.setEmpty(false);
     const old = r.clients.get(id);
     r.clients.set(id, res);
     r.hb.set(id, { t: Date.now(), gone: false, hbs: false });
-    if (r.gs.delete(id)) r.clients.forEach((cr, cid) => { if (cid !== id) sendSSE(cr, { m: 'ev', ev: 'back', id: id }); });
+    if (r.gs.delete(id)) { r.clients.forEach((cr, cid) => { if (cid !== id) sendSSE(cr, { m: 'ev', ev: 'back', id: id }); }); vmEv(r, { m: 'ev', ev: 'back', id: id }); }
     if (epid) touch(epid, { room: code, id: id, host: r.host === id, lastHb: Date.now(), name: clip(u.query.nm, 30) || undefined, pf: u.query.pf === 'apk' ? 'apk' : 'web', ip: ipOf(req) });
     if (old && old !== res) { try { old.write('retry: 600000\n\n'); old.end(); } catch (e) {} }   /* نفس اللاعب رجع: نقفل الاتصال القديم بدون ما نعتبره طلع */
     const ping = setInterval(() => { try { res.write(':ping\n\n'); } catch (e) {} }, 10000);
@@ -532,13 +598,19 @@ const server = http.createServer((req, res) => {
       if (r.clients.get(id) !== res) return;                      /* اتصال قديم انستبدل: لا تبلّغ أحد إنه طلع */
       const hh = r.hb.get(id);
       r.clients.delete(id); r.hb.delete(id);
-      if (hh && hh.hbs && !hh.gone) { r.gs.add(id); const gm = { m: 'ev', ev: 'gone', id: id, pz: (r.host === id && r.hpz) ? 1 : 0 }; r.clients.forEach(cr => sendSSE(cr, gm)); }
+      if (hh && hh.hbs && !hh.gone) { r.gs.add(id); const gm = { m: 'ev', ev: 'gone', id: id, pz: (r.host === id && r.hpz) ? 1 : 0 }; r.clients.forEach(cr => sendSSE(cr, gm)); vmEv(r, gm); }
       if (epid) { const pp = players.get(epid); if (pp && pp.id === id && pp.room === code) { pp.room = ''; pp.host = false; } }
       const left = { m: 'ev', ev: 'left', id: id };
       r.clients.forEach(cr => sendSSE(cr, left));
-      setTimeout(() => {
-        if (rooms.get(code) === r && !r.clients.size) rooms.delete(code);
-      }, 60000);
+      vmEv(r, { m: 'ev', ev: 'left', id: id });
+      if (!r.clients.size) {
+        if (r.vm) r.vm.setEmpty(true);
+        if (r.delT) clearTimeout(r.delT);
+        /* فيه لعبة محفوظة: الغرفة تبقى 5 دقايق، وإلا دقيقة */
+        r.delT = setTimeout(() => {
+          if (rooms.get(code) === r && !r.clients.size) { vmKill(r); rooms.delete(code); }
+        }, (r.keep || r.vm) ? 300000 : 60000);
+      }
     });
     return;
   }
@@ -594,6 +666,15 @@ const server = http.createServer((req, res) => {
       m.from = from;
       const r = rooms.get(code);
       if (!r) { res.writeHead(404); return res.end('no room'); }
+      if (to === '@') {
+        if (m.m === 'keep' && r.clients.has(from)) {
+          const ep = +m.ep || 0;
+          if (ep >= r.kep) { r.kep = ep; r.keep = m.d || null; if (r.kclaim && r.kclaim.id === from) r.kclaim = null; }
+        }
+        res.writeHead(200, Object.assign({ 'Content-Type': 'text/plain; charset=utf-8' }, CORS));
+        return res.end('ok');
+      }
+      if (r.vm && (to === '*' || to === r.vm.vid)) r.vm.recv(m);
       r.clients.forEach((cr, cid) => {
         if (to === '*' ? cid !== from : cid === to) sendSSE(cr, m);
       });
@@ -608,6 +689,8 @@ const server = http.createServer((req, res) => {
 });
 
 /* مهم لـ Render: الوسيط عندهم يعيد استخدام الاتصالات، والقيمة الافتراضية (5 ثواني) تسبب قطع وأخطاء عشوائية */
+process.on('uncaughtException', (e) => console.log('uncaught: ' + (e && e.stack || e)));
+process.on('unhandledRejection', (e) => console.log('unhandled: ' + (e && e.stack || e)));
 server.keepAliveTimeout = 120000;
 server.headersTimeout = 125000;
 server.requestTimeout = 0;
