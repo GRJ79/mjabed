@@ -155,14 +155,18 @@ var EPZ=0;
 window.__recv=function(m){
  if(m&&m.m=='adm'){
   var isA=m.from===NET.admin;
-  if(m.a=='resume'){if(PZ&&(isA||m.from===NET.pzFrom||EPZ)){EPZ=0;PZ=0;try{pzv(0)}catch(e){}snd({m:'pzs',v:0},'*')}return}
+  if(m.a=='resume'){if(PZ&&(isA||EPZ)){EPZ=0;PZ=0;try{pzv(0)}catch(e){}snd({m:'pzs',v:0},'*')}return}
   if(!isA)return;
+  if(m.a=='pause'){if(!PZ){PZ=1;snd({m:'pzs',v:1},'*');if(NET.pzAsk){snd({m:'pza',v:1},NET.pzAsk);NET.pzAsk=null}}return}
+  if(m.a=='deny'){var who=m.id||NET.pzAsk;if(who)snd({m:'pza',v:0},who);NET.pzAsk=null;return}
   if(m.a=='promote'&&typeof promote=='function'){promote(m.id,+m.l);setTimeout(function(){admPush(1)},300);return}
   if(m.a=='toSpec'&&typeof toSpec=='function'){toSpec(m.id);setTimeout(function(){admPush(1)},300);return}
   if(m.a=='rematch'&&S&&S.over){rematch();setTimeout(function(){admPush(1)},500);return}
   if(m.a=='info'){admPush(1);return}
   return}
- if(m&&m.m=='pzq'&&PZ)return;
+ /* طلب إيقاف: يوصل المشرف كإشعار، واللعب يكمل */
+ if(m&&m.m=='pzq'){if(PZ)return;if(m.from===NET.admin){PZ=1;snd({m:'pzs',v:1},'*');return}
+  NET.pzAsk=m.from;var nm=NET.mem[m.from]?NET.mem[m.from].name:(m.nm||'لاعب');if(NET.admin)snd({m:'pzask',id:m.from,nm:nm},NET.admin);return}
  onm(m)};
 /* لو طلع الكل: اللعبة توقف، ولما يرجع أحد تكمل */
 window.__empty=function(e){if(e){if(!PZ){EPZ=1;PZ=1}}else if(EPZ){EPZ=0;PZ=0;snd({m:'pzs',v:0},'*')}};
