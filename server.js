@@ -260,9 +260,9 @@ function loginBlocked(ip) { const now = Date.now(), a = (LOGIN_FAILS.get(ip) || 
 function loginFail(ip) { const a = LOGIN_FAILS.get(ip) || []; a.push(Date.now()); LOGIN_FAILS.set(ip, a); }
 const SEC = { 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
 function jsonOut(res, code, obj, extra) { res.writeHead(code, Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, SEC, extra || {})); res.end(JSON.stringify(obj)); }
-function readJson(req, cb) {
+function readJson(req, cb, max) {
   let b = '', big = false;
-  req.on('data', d => { b += d; if (b.length > 8000) { big = true; req.destroy(); } });
+  req.on('data', d => { b += d; if (b.length > (max || 8000)) { big = true; req.destroy(); } });
   req.on('end', () => { if (big) return cb(null); try { cb(JSON.parse(b || '{}')); } catch (e) { cb(null); } });
 }
 function adminState() {
@@ -370,7 +370,8 @@ function cleanCfg(r, code, id, b) {
   const slots = four(b.slots), specs = four(b.specs);
   if (slots[0] !== id) return null;
   const mem = {};
-  ids.forEach((k) => { const m = b.mem && b.mem[k]; if (!m) return; mem[k] = { id: k, name: clip(m.name, 12) || 'لاعب', av: Math.max(0, Math.min(99, +m.av || 0)), rank: +m.rank || 0 }; });
+  ids.forEach((k) => { const m = b.mem && b.mem[k]; if (!m) return; const av = (typeof m.av === 'string' && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(m.av) && m.av.length < 60000) ? m.av : Math.max(0, Math.min(99, +m.av || 0));
+    mem[k] = { id: k, name: clip(m.name, 12) || 'لاعب', av: av, rank: +m.rank || 0 }; });
   if (!mem[id]) return null;
   for (let i = 0; i < 4; i++) { if (slots[i] && !mem[slots[i]]) slots[i] = null; if (specs[i] && !mem[specs[i]]) specs[i] = null; }
   const rr = b.rules || {};
@@ -550,7 +551,7 @@ const server = http.createServer((req, res) => {
         vmCount++;
       } catch (e) { console.log('srvgo error ' + (e && e.stack)); vmKill(r); return jsonOut(res, 200, { ok: 0, why: 'err' }, CORS); }
       return jsonOut(res, 200, { ok: 1, vid: cfg.vid }, CORS);
-    });
+    }, 600000);
   }
 
   /* من المتصل بالغرفة الحين؟ (تستخدمه اللعبة لتعرف إن المضيف فصل فعلًا) */
