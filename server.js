@@ -347,7 +347,7 @@ function adminRoute(req, res, u) {
 
 function getRoom(code) {
   let r = rooms.get(code);
-  if (!r) { r = { clients: new Map(), hb: new Map(), gs: new Set(), host: '', hpz: 0, keep: null, kep: -1, kclaim: null, delT: null }; rooms.set(code, r); }
+  if (!r) { r = { clients: new Map(), hb: new Map(), gs: new Set(), host: '', hpz: 0, keep: null, kep: -1, kclaim: null, delT: null, tok: new Map() }; rooms.set(code, r); }
   return r;
 }
 function sendSSE(res, obj) { try { res.write('data: ' + JSON.stringify(obj) + '\n\n'); } catch (e) {} }
@@ -364,6 +364,9 @@ function vmOut(r, m, to) {
 function vmKill(r) { if (r && r.vm) { try { r.vm.destroy(); } catch (e) {} r.vm = null; vmCount = Math.max(0, vmCount - 1); } }
 function vmEv(r, m) { if (r && r.vm) r.vm.recv(m); }
 const cleanId = (x) => String(x || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
+/* الرقم السري: لو اللاعب (نسخة جديدة) سجل رقمه، أي طلب باسمه لازم يجي بنفس الرقم. النسخ القديمة ما عندها رقم فتكمل عادي */
+const cleanTk = (x) => { const t = String(x || ''); return /^[a-z0-9]{16,40}$/.test(t) ? t : ''; };
+function tkOk(r, id, tk) { if (!r || !r.tok) return true; const b = r.tok.get(id); return !b || b === cleanTk(tk); }
 function cleanCfg(r, code, id, b) {
   const ids = new Set();
   const four = (a) => { const o = [null, null, null, null]; if (Array.isArray(a)) for (let i = 0; i < 4; i++) { const v = cleanId(a[i]); if (v) { o[i] = v; ids.add(v); } } return o; };
@@ -505,6 +508,7 @@ const server = http.createServer((req, res) => {
     const b = banOf(pid);
     if (b) return jsonOut(res, 200, { ok: true, v: 2, ban: banInfo(b) }, CORS);
     if (!r || !r.clients.has(id)) return jsonOut(res, 200, { ok: true, v: 2, room: 0 }, CORS);
+    if (!tkOk(r, id, u.query.tk)) return jsonOut(res, 200, { ok: true, v: 2 }, CORS);
     const now = Date.now();
     if (u.query.bye === '1') { r.hb.delete(id); r.gs.delete(id); return jsonOut(res, 200, { ok: true, v: 2 }, CORS); }
     r.hb.set(id, { t: now, gone: false, hbs: true });
@@ -525,7 +529,7 @@ const server = http.createServer((req, res) => {
     if (!kr || !kr.keep) return jsonOut(res, 200, { ok: true, has: 0 }, CORS);
     const now = Date.now(), n = Array.from(kr.clients.keys()).filter(x => x !== kid).length;
     const held = kr.kclaim && kr.kclaim.id !== kid && now - kr.kclaim.t < 20000;
-    if (u.query.claim === '1' && kid && !n && !held) {
+    if (u.query.claim === '1' && kid && !n && !held && tkOk(kr, kid, u.query.tk)) {
       kr.kclaim = { id: kid, t: now };
       return jsonOut(res, 200, { ok: true, has: 1, n: 0, grant: 1, d: kr.keep }, CORS);
     }
@@ -540,6 +544,9 @@ const server = http.createServer((req, res) => {
     return readJson(req, (b) => {
       const r = rooms.get(code);
       if (!SRVHOST || !r || !id || !r.clients.has(id)) return jsonOut(res, 200, { ok: 0, why: 'room' }, CORS);
+      if (!tkOk(r, id, u.query.tk)) return jsonOut(res, 200, { ok: 0, why: 'token' }, CORS);
+      /* بس صاحب الغرفة (أو مشرف لعبة السيرفر السابقة) يبدأ اللعبة */
+      if (r.host && r.host !== id && !(r.vm && (r.vm.info() || {}).admin === id)) return jsonOut(res, 200, { ok: 0, why: 'host' }, CORS);
       if (r.vm) { const inf = r.vm.info() || {}; if (inf.on) return jsonOut(res, 200, { ok: 0, why: 'busy' }, CORS); vmKill(r); }
       if (vmCount >= MAX_VM) return jsonOut(res, 200, { ok: 0, why: 'full' }, CORS);
       const cfg = b && cleanCfg(r, code, id, b);
@@ -576,6 +583,9 @@ const server = http.createServer((req, res) => {
       sendSSE(res, { m: 'ev', ev: 'banned', reason: eb.reason, until: eb.until || 0 });
       return setTimeout(() => { try { res.end(); } catch (e) {} }, 300);
     }
+    { const r0 = rooms.get(code), tk = cleanTk(u.query.tk), bound = r0 && r0.tok ? r0.tok.get(id) : '';
+      if (bound && bound !== tk) { res.writeHead(403, CORS); return res.end('bad token'); }
+      if (!bound && tk) getRoom(code).tok.set(id, tk); }
     try { req.socket.setNoDelay(true); req.socket.setKeepAlive(true, 10000); req.socket.setTimeout(0); } catch (e) {}
     res.writeHead(200, Object.assign({
       'Content-Type': 'text/event-stream; charset=utf-8',
@@ -667,6 +677,7 @@ const server = http.createServer((req, res) => {
       m.from = from;
       const r = rooms.get(code);
       if (!r) { res.writeHead(404); return res.end('no room'); }
+      if (!tkOk(r, from, u.query.tk)) { res.writeHead(403, CORS); return res.end('bad token'); }
       if (to === '@') {
         if (m.m === 'keep' && r.clients.has(from)) {
           const ep = +m.ep || 0;
