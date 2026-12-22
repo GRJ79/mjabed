@@ -260,10 +260,21 @@ function loginBlocked(ip) { const now = Date.now(), a = (LOGIN_FAILS.get(ip) || 
 function loginFail(ip) { const a = LOGIN_FAILS.get(ip) || []; a.push(Date.now()); LOGIN_FAILS.set(ip, a); }
 const SEC = { 'Cache-Control': 'no-store', 'X-Frame-Options': 'DENY', 'X-Content-Type-Options': 'nosniff', 'Referrer-Policy': 'no-referrer' };
 function jsonOut(res, code, obj, extra) { res.writeHead(code, Object.assign({ 'Content-Type': 'application/json; charset=utf-8' }, SEC, extra || {})); res.end(JSON.stringify(obj)); }
-function readJson(req, cb, max) {
+/* b47: تنظيف النصوص: نشيل الرموز اللي ممكن تصير كود، والصور لازم تكون صور صحيحة */
+const DATA_OK = /^data:image\/(png|jpe?g|webp|gif|svg\+xml);(base64,[A-Za-z0-9+\/=]+|utf8,[A-Za-z0-9%._~!*()\-]*)$/;
+function cleanDeep(o, d) {
+  if (d > 12 || o == null) return o;
+  const t = typeof o;
+  if (t === 'string') { if (o.startsWith('data:')) return DATA_OK.test(o) ? o : ''; return o.replace(/[<>&"'`\\]/g, '').replace(/[\u0000-\u001f\u007f]/g, ''); }
+  if (t !== 'object') return o;
+  if (Array.isArray(o)) { for (let i = 0; i < o.length; i++) o[i] = cleanDeep(o[i], d + 1); return o; }
+  for (const k of Object.keys(o)) o[k] = cleanDeep(o[k], d + 1);
+  return o;
+}
+function readJson(req, cb, max, strip) {
   let b = '', big = false;
   req.on('data', d => { b += d; if (b.length > (max || 8000)) { big = true; req.destroy(); } });
-  req.on('end', () => { if (big) return cb(null); try { cb(JSON.parse(b || '{}')); } catch (e) { cb(null); } });
+  req.on('end', () => { if (big) return cb(null); try { cb(strip ? cleanDeep(JSON.parse(b || '{}'), 0) : JSON.parse(b || '{}')); } catch (e) { cb(null); } });
 }
 function adminState() {
   const now = Date.now();
@@ -558,7 +569,7 @@ const server = http.createServer((req, res) => {
         vmCount++;
       } catch (e) { console.log('srvgo error ' + (e && e.stack)); vmKill(r); return jsonOut(res, 200, { ok: 0, why: 'err' }, CORS); }
       return jsonOut(res, 200, { ok: 1, vid: cfg.vid }, CORS);
-    }, 600000);
+    }, 600000, 1);
   }
 
   /* من المتصل بالغرفة الحين؟ (تستخدمه اللعبة لتعرف إن المضيف فصل فعلًا) */
@@ -671,6 +682,8 @@ const server = http.createServer((req, res) => {
       if (big) { try { res.writeHead(413); } catch (e) {} return; }
       let m;
       try { m = JSON.parse(body || '{}'); } catch (e) { res.writeHead(400); return res.end('bad json'); }
+      /* b47: ننظف الرسالة عشان ما أحد يحط كود في اسمه أو صورته */
+      m = cleanDeep(m, 0);
       const code = String(u.query.room || '').trim();
       const to = String(u.query.to || '*');
       const from = String(u.query.id || 'x');
