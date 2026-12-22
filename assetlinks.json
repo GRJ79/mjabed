@@ -1,8 +1,14 @@
-[{
-      "relation": ["delegate_permission/common.handle_all_urls"],
-      "target": {
-        "namespace": "android_app",
-        "package_name": "com.onrender.mjabed.twa",
-        "sha256_cert_fingerprints": ["0D:54:1B:50:BB:F3:31:0E:03:D3:9F:0B:F6:E7:74:E0:AB:83:EF:8F:80:25:C8:A3:13:93:47:A0:A6:09:8B:39"]
-      }
-    }]
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.turki.majabeed",
+      "sha256_cert_fingerprints": [
+        "1E:3C:75:8B:3B:DA:FF:6E:23:0B:B7:B9:DF:11:7F:3E:86:59:8C:4E:AC:89:A7:64:31:12:C7:31:95:EA:7B:72",
+        "A6:C4:0A:AB:FB:8D:0F:3A:E3:49:B7:49:33:41:C3:66:7F:F6:65:EA:3D:31:CB:6E:A4:D2:AF:1F:63:8F:FF:26",
+        "A2:B2:5E:04:2D:EB:43:DD:7D:69:86:ED:F3:DC:2D:F3:BD:C1:50:80:F2:10:44:AD:4D:B9:1C:02:64:1B:9A:DF"
+      ]
+    }
+  }
+]
