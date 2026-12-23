@@ -134,19 +134,32 @@ startResults=function(){};recGame=function(){};saveGame=function(){};clearSave=f
 isHumanSeat=function(t){return !!(NET.hm&&NET.hm[t]!=null)};
 NET.id=C.vid;NET.room=C.room;NET.role='h';NET.ep=(C.ep||1);NET.sq=0;NET.seen={};NET.admin=C.admin;NET.srvh=1;
 NET.mem=C.mem||{};NET.slots=C.slots||[null,null,null,null];NET.specs=C.specs||[null,null,null,null];NET.pnd=[];
-NET.lv=C.lv||1;NET.rules=C.rules||null;if(C.tn)RULES.tn=C.tn.slice();
+NET.lv=C.lv==null?1:C.lv;NET.rules=C.rules||null;if(C.tn)RULES.tn=C.tn.slice();
 
-/* المشرف (صاحب الغرفة أو اللي بعده) */
-var ADMK='';
-function admPick(){var a=NET.admin;if(a&&NET.mem[a]&&!NET.mem[a].off&&(seatOf(a)!=null||NET.specs.indexOf(a)>=0))return a;
- for(var i=0;i<4;i++){var id=NET.hm[i];if(id&&NET.mem[id]&&!NET.mem[id].off)return id}return a}
-function admPush(force){var a=admPick();if(a!==NET.admin){NET.admin=a;force=1;snd({m:'admi',admin:1},a)}
+/* المضيف: يبقى مضيف لو طلع من التطبيق أو طفى الشاشة وهو بالغرفة. تنتقل بس لو:
+   ضغط خروج من الغرفة (على طول)، أو انقطع نته (15 ثانية)، أو قفل اللعبة، أو الغرفة فضت ورجع غيره (على طول) */
+var ADMK='',DN=0,DA='',NOGR=0;
+function con(id){return C.alive?!!C.alive(id):true}
+function inR(id){return !!id&&!!NET.mem[id]&&!NET.mem[id].bye&&(slotOf(id)!=null||NET.specs.indexOf(id)>=0)}
+function admPick(){var a=NET.admin,i,id;if(DA!==a){DA=a;DN=0}
+ if(inR(a)){if(con(a)){DN=0;NOGR=0;return a}
+  if(!DN)DN=Date.now();
+  var g=NOGR?0:(C.bg&&C.bg(a))?(C.open(a)?300000:90000):(S&&S.over?60000:15000);
+  if(Date.now()-DN<g)return a}
+ for(i=0;i<4;i++){id=NET.slots[i];if(id!==a&&inR(id)&&con(id)){NOGR=0;return id}}
+ for(i=0;i<4;i++){id=NET.specs[i];if(id!==a&&inR(id)&&con(id)){NOGR=0;return id}}
+ return a}
+/* نبلغ الكل مين المضيف وهل اللعبة موقفة، عشان أزرار الاستئناف تطلع عند الصح */
+function hst(to){var a=NET.admin;snd({m:'hst',a:a||'',nm:a&&NET.mem[a]?NET.mem[a].name:'',pz:(PZ&&!EPZ)?1:0},to||'*')}
+function admPush(force){var a=admPick();if(a!==NET.admin){if(NET.admin)snd({m:'admi',admin:0},NET.admin);NET.admin=a;force=1;snd({m:'admi',admin:1},a);hst();setTimeout(function(){try{offPush();bc()}catch(e){}},100)}
  if(!a)return;
  var d={m:'admi',admin:1,pnd:(NET.pnd||[]).map(function(id){return {id:id,name:NET.mem[id]?NET.mem[id].name:''}}),
   specs:NET.specs.filter(Boolean).map(function(id){return {id:id,name:NET.mem[id]?NET.mem[id].name:''}}),
-  seats:[0,1,2,3].map(function(l){return {l:l,name:NS[l],human:NET.hm[l]!=null,off:!!(S&&S.off&&S.off[l])}})};
+  seats:[0,1,2,3].map(function(l){return {l:l,name:NS[l],human:NET.hm[l]!=null,adm:NET.slots[l]===a?1:0,off:!!(S&&S.off&&S.off[l])}})};
  var k=JSON.stringify(d);if(!force&&k===ADMK)return;ADMK=k;snd(d,a)}
 window.admPush=admPush;
+setInterval(function(){try{if(admPick()!==NET.admin)admPush(1)}catch(e){}},2000);
+var _am9=addMem;addMem=function(id){var r=_am9.apply(this,arguments);[60,700,2200].forEach(function(d,k){setTimeout(function(){try{if(k<2)admPush(1);if(k)hst(id)}catch(e){}},d)});return r};
 var _bc0=bc0;bc0=function(){_bc0.apply(this,arguments);try{admPush()}catch(e){}};
 /* الخروج: نعطي المشرفية لغيره */
 var _mg=memGone;memGone=function(id){var r=_mg.apply(this,arguments);if(id===NET.admin)setTimeout(function(){admPush(1)},50);return r};
@@ -159,7 +172,7 @@ window.__recv=function(m){
   if(!isA)return;
   if(m.a=='pause'){if(!PZ){PZ=1;snd({m:'pzs',v:1},'*');if(NET.pzAsk){snd({m:'pza',v:1},NET.pzAsk);NET.pzAsk=null}}return}
   if(m.a=='deny'){var who=m.id||NET.pzAsk;if(who)snd({m:'pza',v:0},who);NET.pzAsk=null;return}
-  if(m.a=='promote'&&typeof promote=='function'){promote(m.id,+m.l);setTimeout(function(){admPush(1)},300);return}
+  if(m.a=='promote'&&typeof placeIn=='function'){if(placeIn(m.id,+m.l)===0){admPush(1);return}setTimeout(function(){admPush(1)},300);return}
   if(m.a=='toSpec'&&typeof toSpec=='function'){toSpec(m.id);setTimeout(function(){admPush(1)},300);return}
   if(m.a=='rematch'&&S&&S.over){rematch();setTimeout(function(){admPush(1)},500);return}
   if(m.a=='info'){admPush(1);return}
@@ -167,9 +180,11 @@ window.__recv=function(m){
  /* طلب إيقاف: يوصل المشرف كإشعار، واللعب يكمل */
  if(m&&m.m=='pzq'){if(PZ)return;if(m.from===NET.admin){PZ=1;snd({m:'pzs',v:1},'*');return}
   NET.pzAsk=m.from;var nm=NET.mem[m.from]?NET.mem[m.from].name:(m.nm||'لاعب');if(NET.admin)snd({m:'pzask',id:m.from,nm:nm},NET.admin);return}
+ /* طلع من الغرفة بنفسه (ضغط القائمة) */
+ if(m&&m.ev=='bye'){var bm=NET.mem[m.id];if(bm){bm.bye=1;if(S&&S.over)delMem(m.id);setTimeout(function(){admPush(1)},80)}return}
  onm(m)};
 /* لو طلع الكل: اللعبة توقف، ولما يرجع أحد تكمل */
-window.__empty=function(e){if(e){if(!PZ){EPZ=1;PZ=1}}else if(EPZ){EPZ=0;PZ=0;snd({m:'pzs',v:0},'*')}};
+window.__empty=function(e){if(e){NOGR=1;if(!PZ){EPZ=1;PZ=1}}else if(EPZ){EPZ=0;PZ=0;snd({m:'pzs',v:0},'*')}};
 window.__info=function(){return {on:!!S&&!S.over,over:!!(S&&S.over),di:S?S.di:0,admin:NET.admin,humans:Object.keys(NET.hm).length}};
 /* بداية اللعبة: نفس rst حق المضيف + مقعد 0 لصاحب الغرفة */
 rst();

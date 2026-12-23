@@ -1,9 +1,9 @@
 /* Service Worker — المجابيد
    - الصفحة الرئيسية: شبكة أولاً، وإذا السيرفر نايم/بطيء تظهر شاشة تحميل بدل صفحة رندر
    - باقي الملفات: شبكة أولاً ثم الكاش */
-const CACHE = 'majabeed-v61';
+const CACHE = 'majabeed-v73';
 const SHELL = ['/loading.html', '/manifest.json', '/icon-192.png', '/icon-512.png'];
-const SKIP = ['/ev', '/send', '/chk', '/download', '/majabeed.apk'];
+const SKIP = ['/ev', '/send', '/chk', '/hb', '/keep', '/last', '/prof', '/srvgo', '/download', '/majabeed.apk'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

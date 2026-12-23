@@ -33,7 +33,8 @@ const STATIC = {
   '/icon-192.png':  ['icon-192.png',  'image/png'],
   '/icon-512.png':  ['icon-512.png',  'image/png'],
   '/loading.html':  ['loading.html',  'text/html; charset=utf-8'],
-  '/.well-known/assetlinks.json': ['assetlinks.json', 'application/json; charset=utf-8']
+  '/.well-known/assetlinks.json': ['assetlinks.json', 'application/json; charset=utf-8'],
+  '/ads.txt':      ['ads.txt',       'text/plain; charset=utf-8']
 };
 
 
@@ -207,6 +208,53 @@ function touch(pid, patch) {
   recordUser(p);
   return p;
 }
+/* رقم اللاعب → آخر غرفة */
+const LASTR = new Map();
+function lastSet(pid, code, id) { if (!pid || !code) return; LASTR.delete(pid); LASTR.set(pid, { code, id, t: Date.now() }); if (LASTR.size > 20000) LASTR.delete(LASTR.keys().next().value); }
+
+/* ---- بيانات اللاعبين الدائمة: mj:p:<الرقم> = {n, av, st, h, t}. تنحذف لحالها بعد سنة بدون لعب ---- */
+const PROF_TTL = 31536000, STK = ['gp', 'w', 'l', 't', 'big', 'best', 'ic', 'rate', 'fav'];
+const profKey = (pid) => 'mj:p:' + pid, profHash = (tk) => crypto.createHash('sha256').update('mjp|' + tk).digest('hex').slice(0, 40);
+const profHit = new Map(), DELREQ = new Map();
+setInterval(() => { const n = Date.now(); profHit.forEach((v, k) => { if (n - v.t > 60000) profHit.delete(k); }); }, 60000).unref();
+function profGet(pid, cb) { dbCmd(['GET', profKey(pid)], (e, v) => { if (e) return cb(e); let o = null; try { o = v ? JSON.parse(v) : null; } catch (x) {} cb(null, o); }); }
+function profDel(pid, cb) { dbCmd(['DEL', profKey(pid)], (e) => { if (e) return cb(e); users.delete(pid); usersDirty.delete(pid); dbCmd(['HDEL', 'mj:users', pid], (e2) => cb(e2)); }); }
+const cleanAv = (a) => (typeof a === 'string' && a.length < 40000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a)) ? a : Math.max(0, Math.min(99, Math.floor(+a) || 0));
+function profRoute(req, res, u) {
+  const pid = cleanPid(u.query.pid), tk = cleanTk(u.query.tk), out = (c, o) => jsonOut(res, c, o, CORS);
+  if (!/^MJ-[A-Z0-9]{8}$/.test(pid) || !tk) return out(400, { ok: false });
+  if (!DB.on && u.query.req !== '1') return out(200, { ok: false, why: 'db' });
+  const ip = ipOf(req), h = profHit.get(ip) || { t: Date.now(), n: 0 }; h.n++; profHit.set(ip, h);
+  if (h.n > 40) return out(429, { ok: false });
+  const own = (cb) => profGet(pid, (e, o) => { if (e) return out(200, { ok: false, why: 'db' }); if (o && o.h && o.h !== profHash(tk)) return out(403, { ok: false }); cb(o); });
+  if (req.method === 'GET') return own((o) => out(200, o ? { ok: true, has: 1, n: o.n, av: o.av, st: o.st } : { ok: true, has: 0 }));
+  if (req.method !== 'POST') return out(405, { ok: false });
+  if (u.query.del === '1') return own(() => profDel(pid, (e) => out(200, { ok: !e })));
+  /* طلب حذف البيانات: يوصل لصاحب اللعبة على التلجرام بكل معلومات اللاعب */
+  if (u.query.req === '1') return readJson(req, (b) => {
+    b = b || {}; const now = Date.now(), last = DELREQ.get(pid) || 0;
+    if (now - last < 6 * 3600000 || !reportAllowed(ip)) return out(429, { ok: false });
+    profGet(pid, (e, o) => {
+      if (!e && o && o.h && o.h !== profHash(tk)) return out(403, { ok: false });
+      const us = users.get(pid) || {}, st = (o && o.st) || b.st || {}, n0 = (x) => Math.round(+x || 0), av = o ? o.av : b.av;
+      const dt = (t) => { try { return t ? new Date(+t).toLocaleString('ar-SA-u-ca-gregory-nu-latn', { timeZone: 'Asia/Riyadh', dateStyle: 'medium', timeStyle: 'short' }) : 'غير معروف'; } catch (x) { return 'غير معروف'; } };
+      const lines = ['🗑 طلب حذف بيانات من لعبة المجابيد', '', '🆔 رقم اللاعب: ' + pid, '👤 الاسم: ' + (clip((o && o.n) || us.n || b.n, 20) || 'غير معروف'),
+        '🖼 الصورة: ' + (typeof av === 'string' || av === -1 ? 'صورة من معرضه' : 'من صور اللعبة رقم ' + (n0(av) + 1)),
+        '🎮 المباريات: ' + n0(st.gp) + ' | الفوز: ' + n0(st.w) + ' | الخسارة: ' + n0(st.l) + ' | التصنيف: ' + n0(st.rate),
+        '📱 الجهاز: ' + (us.pf === 'apk' ? 'تطبيق' : us.pf ? 'متصفح' : 'غير معروف') + ' | الإصدار: ' + (clip(b.ver, 20) || '-'),
+        '📅 أول ظهور: ' + dt(us.f), '📅 آخر ظهور: ' + dt(us.l), '💾 بيانات محفوظة: ' + (e ? 'تعذر الفحص' : o ? 'نعم، آخر حفظ ' + dt(o.t) : 'لا'),
+        '', 'للحذف: لوحة التحكم، سجل اللاعبين، زر «عرض» جنب رقمه، ثم «حذف بياناته».'];
+      tgSend(lines.join('\n'), (er) => { if (er) return out(er.message === 'not_configured' ? 503 : 502, { ok: false }); if (DELREQ.size > 5000) DELREQ.clear(); DELREQ.set(pid, now); out(200, { ok: true }); });
+    });
+  }, 4000, 1);
+  return readJson(req, (b) => {
+    if (!b) return out(400, { ok: false });
+    own(() => {
+      const st = {}; STK.forEach((k) => { const v = +(b.st || {})[k]; if (isFinite(v)) st[k] = Math.max(-1e7, Math.min(1e7, Math.round(v))); });
+      dbCmd(['SET', profKey(pid), JSON.stringify({ n: clip(b.n, 12), av: cleanAv(b.av), st, h: profHash(tk), t: Date.now() }), 'EX', String(PROF_TTL)], (e) => out(200, { ok: !e }));
+    });
+  }, 60000, 1);
+}
 const ipOf = (req) => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'x').split(',')[0].trim();
 function roomPresenceSweep() {
   const now = Date.now();
@@ -308,7 +356,7 @@ function adminRoute(req, res, u) {
   if (req.method === 'GET' && (p === '/admin' || p === '/admin/')) {
     const f = path.join(__dirname, 'admin.html');
     if (!fs.existsSync(f)) { res.writeHead(500, { 'Content-Type': 'text/plain; charset=utf-8' }); return res.end('admin.html غير موجود بجانب server.js'); }
-    res.writeHead(200, Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'" }, SEC));
+    res.writeHead(200, Object.assign({ 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'Content-Security-Policy': "default-src 'self'; img-src 'self' data:; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'self'; frame-ancestors 'none'" }, SEC));
     return fs.createReadStream(f).pipe(res);
   }
   if (p === '/admin/api/ping') return jsonOut(res, 200, { ok: true }, { 'Cache-Control': 'no-store' });
@@ -326,6 +374,12 @@ function adminRoute(req, res, u) {
   if (p === '/admin/api/logout' && req.method === 'POST') return jsonOut(res, 200, { ok: true }, { 'Set-Cookie': 'mjadm=; HttpOnly; SameSite=Strict; Path=/admin; Max-Age=0' });
   if (p === '/admin/api/state' && req.method === 'GET') return jsonOut(res, 200, Object.assign({ ok: true }, adminState()));
   if (req.method === 'POST' && req.headers['x-admin'] !== '1') return jsonOut(res, 403, { ok: false, error: 'csrf' });
+  if (p === '/admin/api/prof' && req.method === 'GET') {
+    return profGet(cleanPid(u.query.pid), (e, o) => jsonOut(res, 200, e ? { ok: false } : { ok: true, has: o ? 1 : 0, n: o && o.n, av: o ? cleanAv(o.av) : 0, st: o && o.st, t: o && o.t }));
+  }
+  if (p === '/admin/api/profdel' && req.method === 'POST') {
+    return readJson(req, (b) => { const pid = cleanPid(b && b.pid); if (!pid) return jsonOut(res, 400, { ok: false }); profDel(pid, (e) => jsonOut(res, 200, { ok: !e })); });
+  }
   if (p === '/admin/api/kick' && req.method === 'POST') {
     return readJson(req, (m) => { const pid = cleanPid(m && m.pid); if (!pid) return jsonOut(res, 400, { ok: false });
       const n = kickPid(pid, { m: 'ev', ev: 'kicked' }); jsonOut(res, 200, { ok: true, kicked: n }); });
@@ -358,7 +412,7 @@ function adminRoute(req, res, u) {
 
 function getRoom(code) {
   let r = rooms.get(code);
-  if (!r) { r = { clients: new Map(), hb: new Map(), gs: new Set(), host: '', hpz: 0, keep: null, kep: -1, kclaim: null, delT: null, tok: new Map() }; rooms.set(code, r); }
+  if (!r) { r = { clients: new Map(), hb: new Map(), hv: new Set(), bg: new Set(), gs: new Set(), host: '', hpz: 0, keep: null, kep: -1, kclaim: null, delT: null, tok: new Map() }; rooms.set(code, r); }
   return r;
 }
 function sendSSE(res, obj) { try { res.write('data: ' + JSON.stringify(obj) + '\n\n'); } catch (e) {} }
@@ -391,7 +445,7 @@ function cleanCfg(r, code, id, b) {
   const rr = b.rules || {};
   const rules = { vs: rr.vs == 1 ? 1 : 2, tw: [3, 5, 7].indexOf(+rr.tw) >= 0 ? +rr.tw : 5, H: Math.max(4, Math.min(9, +rr.H || 7)), J: Math.max(0, Math.min(24, +rr.J || 12)), mode: rr.mode ? 1 : 0, tn: [clip((rr.tn || [])[0], 20) || 'فريقنا', clip((rr.tn || [])[1], 20) || 'الخصوم'] };
   const tn = Array.isArray(b.tn) ? [clip(b.tn[0], 20) || rules.tn[0], clip(b.tn[1], 20) || rules.tn[1]] : rules.tn;
-  return { vid: 'srv-' + code, room: code, admin: id, lv: [1, 2, 3].indexOf(+b.lv) >= 0 ? +b.lv : 1, mem, slots, specs, rules, tn, ep: 1000 };
+  return { vid: 'srv-' + code, room: code, admin: id, lv: [0, 1, 2, 3, 4].indexOf(+b.lv) >= 0 ? +b.lv : 1, mem, slots, specs, rules, tn, ep: 1000 };
 }
 
 /* السيرفر القديم: نقفله ونعرض رسالة انتقال (يشتغل لو الدومين من القائمة، ويمكن تغييرها من متغير OLD_HOSTS في رندر) */
@@ -518,11 +572,14 @@ const server = http.createServer((req, res) => {
     const r = rooms.get(code);
     const b = banOf(pid);
     if (b) return jsonOut(res, 200, { ok: true, v: 2, ban: banInfo(b) }, CORS);
+    /* الخروج من الغرفة ينفهم حتى لو قناته انقفلت قبل ما توصل الرسالة */
+    if (r && u.query.bye === '1') { if (tkOk(r, id, u.query.tk)) { r.hb.delete(id); r.gs.delete(id); r.bg.delete(id); vmEv(r, { m: 'ev', ev: 'bye', id: id }); } return jsonOut(res, 200, { ok: true, v: 2 }, CORS); }
     if (!r || !r.clients.has(id)) return jsonOut(res, 200, { ok: true, v: 2, room: 0 }, CORS);
     if (!tkOk(r, id, u.query.tk)) return jsonOut(res, 200, { ok: true, v: 2 }, CORS);
     const now = Date.now();
-    if (u.query.bye === '1') { r.hb.delete(id); r.gs.delete(id); return jsonOut(res, 200, { ok: true, v: 2 }, CORS); }
-    r.hb.set(id, { t: now, gone: false, hbs: true });
+    r.hb.set(id, { t: now, gone: false, hbs: true }); r.hv.add(id);
+    if (u.query.bg === '1') r.bg.add(id); else r.bg.delete(id);
+    lastSet(pid, code, id);
     const isHost = u.query.h === '1';
     if (isHost && !r.vm) {
       r.hpz = u.query.pz === '1' ? 1 : 0;
@@ -536,7 +593,8 @@ const server = http.createServer((req, res) => {
   /* اللعبة المحفوظة للغرفة: أول لاعب يرجع يحجزها ويصير المضيف */
   if (req.method === 'GET' && u.pathname === '/keep') {
     const kr = rooms.get(String(u.query.room || '').trim()), kid = String(u.query.id || '').trim();
-    if (kr && kr.vm) { const inf = kr.vm.info() || {}; return jsonOut(res, 200, { ok: true, has: inf.on ? 1 : 0, n: Math.max(1, kr.clients.size), srv: 1 }, CORS); }
+    if (kr && kr.vm) { const inf = kr.vm.info() || {}; return jsonOut(res, 200, { ok: true, has: inf.on || (inf.over && kr.clients.size) ? 1 : 0, ov: inf.over ? 1 : 0, n: Math.max(1, kr.clients.size), srv: 1 }, CORS); }
+    if (kr && !kr.keep && kr.clients.size && !kr.clients.has(kid)) return jsonOut(res, 200, { ok: true, has: 1, n: kr.clients.size, lob: 1 }, CORS);
     if (!kr || !kr.keep) return jsonOut(res, 200, { ok: true, has: 0 }, CORS);
     const now = Date.now(), n = Array.from(kr.clients.keys()).filter(x => x !== kid).length;
     const held = kr.kclaim && kr.kclaim.id !== kid && now - kr.kclaim.t < 20000;
@@ -546,6 +604,18 @@ const server = http.createServer((req, res) => {
     }
     return jsonOut(res, 200, { ok: true, has: 1, n: n, held: held ? 1 : 0, slots: kr.keep.slots || [] }, CORS);
   }
+
+  /* آخر غرفة كان فيها رقم اللاعب: يطلع له زر الرجوع حتى لو قفل اللعبة وشغلها */
+  if (req.method === 'GET' && u.pathname === '/last') {
+    const e = LASTR.get(cleanPid(u.query.pid)), lr = e && rooms.get(e.code);
+    if (!lr || !tkOk(lr, e.id, u.query.tk)) return jsonOut(res, 200, { ok: true, has: 0 }, CORS);
+    const inf = lr.vm ? (lr.vm.info() || {}) : null;
+    const has = inf ? (inf.on || (inf.over && lr.clients.size)) : (lr.keep || lr.clients.size);
+    return jsonOut(res, 200, has ? { ok: true, has: 1, room: e.code } : { ok: true, has: 0 }, CORS);
+  }
+
+  /* بيانات اللاعب (الاسم والصورة والإحصائيات) محفوظة في Upstash برقمه، وما تنفتح إلا برقمه السري */
+  if (u.pathname === '/prof') return profRoute(req, res, u);
 
   /* هل السيرفر يقدر يكون المضيف؟ */
   if (req.method === 'GET' && u.pathname === '/srvok') return jsonOut(res, 200, { ok: SRVHOST ? 1 : 0, build: SRVHOST ? SRVHOST.loadGame().build : 0 }, CORS);
@@ -562,6 +632,10 @@ const server = http.createServer((req, res) => {
       if (vmCount >= MAX_VM) return jsonOut(res, 200, { ok: 0, why: 'full' }, CORS);
       const cfg = b && cleanCfg(r, code, id, b);
       if (!cfg) return jsonOut(res, 200, { ok: 0, why: 'cfg' }, CORS);
+      /* b59: المضيف باقي بالغرفة لو طلع من التطبيق بس (bg)، ويفرق عن انقطاع النت */
+      cfg.alive = (x) => { const h = r.hb.get(x); return !!h && !h.gone && (r.clients.has(x) || (h.hbs && Date.now() - h.t < 6000)); };  /* نبضة واصلة = رجع، حتى لو قناته لسا تنفتح */
+      cfg.open = (x) => r.clients.has(x);
+      cfg.bg = (x) => r.bg.has(x);
       try {
         r.keep = null; r.kclaim = null;
         r.host = cfg.vid; r.hpz = 0;
@@ -610,7 +684,9 @@ const server = http.createServer((req, res) => {
     if (r.vm) r.vm.setEmpty(false);
     const old = r.clients.get(id);
     r.clients.set(id, res);
-    r.hb.set(id, { t: Date.now(), gone: false, hbs: false });
+    /* b59: لو هاللاعب يرسل نبضات، قناة جديدة بدون نبضة بعدها = منقطع (كان ينحسب متصل للأبد) */
+    r.hb.set(id, { t: Date.now() + (r.hv.has(id) ? 2500 : 0), gone: false, hbs: r.hv.has(id) });
+    r.bg.delete(id); lastSet(epid, code, id);
     if (r.gs.delete(id)) { r.clients.forEach((cr, cid) => { if (cid !== id) sendSSE(cr, { m: 'ev', ev: 'back', id: id }); }); vmEv(r, { m: 'ev', ev: 'back', id: id }); }
     if (epid) touch(epid, { room: code, id: id, host: r.host === id, lastHb: Date.now(), name: clip(u.query.nm, 30) || undefined, pf: u.query.pf === 'apk' ? 'apk' : 'web', ip: ipOf(req) });
     if (old && old !== res) { try { old.write('retry: 600000\n\n'); old.end(); } catch (e) {} }   /* نفس اللاعب رجع: نقفل الاتصال القديم بدون ما نعتبره طلع */

@@ -63,6 +63,10 @@ footer{text-align:center;color:#8f8260;font-size:13px;padding:30px 0 calc(env(sa
 @media(max-width:760px){.hero{grid-template-columns:1fr;text-align:center}.hero .logo{order:-1;max-width:420px;margin:0 auto}.btns{margin:0 auto}.share{justify-content:center}}
 .btn.yt{background:linear-gradient(135deg,#ff3b30,#c4000b);color:#fff;border:0;box-shadow:0 0 22px #ff2d2d66,0 6px 18px #0008}
 .ytnote{display:none;margin:2px 0 4px;font-size:13.5px;color:#f1dc94;text-align:center;line-height:1.7}
+#askq{position:fixed;inset:0;z-index:50;background:#000d;display:flex;align-items:center;justify-content:center;padding:20px}
+.askb{background:#15110a;border:1.5px solid var(--g2);border-radius:20px;padding:22px 18px;max-width:360px;width:100%;text-align:center}
+.askb>b{font-size:22px;color:var(--g1)}.askb p{font-size:14px;color:#cdbb8a;margin:6px 0 14px}.askb .btn{width:100%;margin-top:10px;border:0;cursor:pointer;font-size:18px}.askb .btn.alt{border:1.5px solid var(--line)}
+.askx{background:none;border:0;color:#b9a876;font:700 15px 'Cairo',sans-serif;margin-top:14px;cursor:pointer;padding:8px 20px}
 </style>
 </head>
 <body>
@@ -152,6 +156,15 @@ footer{text-align:center;color:#8f8260;font-size:13px;padding:30px 0 calc(env(sa
  if(apk.getAttribute('href')==='#'||apk.getAttribute('href')===''){apk.style.opacity='.55';apk.onclick=function(e){e.preventDefault();alert('رابط التحميل يجي قريبًا')};document.getElementById('apkNote').textContent='رابط تحميل أندرويد غير جاهز حاليًا.'}
  if(isIos){document.getElementById('bYt').style.display='flex';document.getElementById('ytNote').style.display='block';document.getElementById('boxIos').classList.add('hl');apk.style.display='none';}
  else if(isAnd){document.getElementById('boxAndroid').classList.add('hl');var bp=document.getElementById('bPlay');if(bp)bp.style.display='none'}
+ /* أندرويد: نسأله أول عنده اللعبة بالمتجر، ولو جاي من ?apk=1 يبدأ تحميل الملف على طول */
+ var PLAY='https://play.google.com/store/apps/details?id=com.turki.majabeed',file=apk.getAttribute('href'),okFile=file&&file!=='#',auto=/[?&]apk=1/.test(location.search);
+ function getApk(){var a=document.createElement('a');a.href=file;a.setAttribute('download','majabeed.apk');document.body.appendChild(a);a.click();a.remove()}
+ function ask(){var d=document.getElementById('askq');if(d)d.remove();d=document.createElement('div');d.id='askq';
+  d.innerHTML='<div class="askb"><b>عندك اللعبة بالمتجر؟</b><p>لو ضغطت «إيه» وطلع لك إنها غير متوفرة، ارجع هنا واضغط «لا».</p><a class="btn" id="askY" target="_blank" rel="noopener" href="'+PLAY+'">إيه، افتح قوقل بلاي</a><button class="btn alt" id="askN" type="button">لا، نزّل ملف اللعبة</button><button class="askx" id="askX" type="button">رجوع</button></div>';
+  document.body.appendChild(d);document.getElementById('askX').onclick=function(){d.remove()};
+  document.getElementById('askN').onclick=function(){d.remove();if(okFile){getApk();document.getElementById('apkNote').textContent='بدأ التحميل. بعد ما يخلص افتح الملف واضغط «تثبيت».'}else alert('رابط التحميل يجي قريبًا')}}
+ if(isAnd&&!auto)apk.onclick=function(e){e.preventDefault();ask()};
+ if(isAnd&&auto&&okFile){document.getElementById('apkNote').innerHTML='بدأ التحميل. بعد ما يخلص افتح الملف واضغط «تثبيت».<br>لو ما بدأ اضغط زر «تحميل لأندرويد».';setTimeout(getApk,700)}
  var url=location.origin+'/download';
  document.getElementById('copyBtn').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){b.textContent='✅ تم النسخ'}).catch(function(){prompt('انسخ الرابط:',url)})};
  document.getElementById('shareBtn').onclick=function(){if(navigator.share)navigator.share({title:'المجابيد',text:'حمّل لعبة المجابيد وتعال العب معنا 🃏',url:url}).catch(function(){});else document.getElementById('copyBtn').click()};

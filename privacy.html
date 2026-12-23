@@ -17,7 +17,7 @@ body.en #ar{display:none}body.en #en{display:block}
 </style></head><body><main>
 <div class="lg"><button id="bar" class="on">العربية</button><button id="ben">English</button></div>
 <div id="ar" lang="ar" dir="rtl"><h1>سياسة الخصوصية</h1>
-<div class="d">لعبة «المجابيد» - آخر تحديث: 16 ديسمبر 2026</div>
+<div class="d">لعبة «المجابيد» - آخر تحديث: 24 ديسمبر 2026</div>
 
 <p>«المجابيد» لعبة ورق خليجية يمكن لعبها ضد الكمبيوتر أو مع الأصدقاء عبر الإنترنت. نوضح هنا ما نجمعه وكيف نستخدمه.</p>
 
@@ -27,7 +27,7 @@ body.en #ar{display:none}body.en #en{display:block}
 <li>إحصائياتك وسجل المباريات والإعدادات (الصوت، شكل الطاولة والورق).</li>
 <li>رقم اللاعب (مثل MJ-XXXXXXXX) الذي يُنشأ تلقائيا لتعريف جهازك.</li>
 </ul>
-<p>هذه البيانات تبقى على جهازك، وتُحذف عند حذف اللعبة أو مسح بياناتها.</p>
+<p>إذا لعبت ضد الكمبيوتر فقط تبقى هذه البيانات على جهازك، وتُحذف عند حذف اللعبة أو مسح بياناتها. وإذا لعبت أونلاين تُحفظ نسخة منها على الخادم كما في القسم التالي.</p>
 
 <h2>2. ما نرسله لخادم اللعب الأونلاين</h2>
 <p>عند اللعب مع الأصدقاء (إنشاء غرفة أو الانضمام لها) يُرسل للخادم:</p>
@@ -36,22 +36,23 @@ body.en #ar{display:none}body.en #en{display:block}
 <li>رمز الغرفة وحركات اللعب اللازمة لتشغيل المباراة.</li>
 <li>عنوان الشبكة (IP)، ويُستخدم فقط لحماية اللعبة ومنع الإساءة والتخريب.</li>
 </ul>
-<p>اللعب ضد الكمبيوتر لا يرسل أي بيانات.</p>
+<p>وتُحفظ في قاعدة بيانات (Upstash) حتى لا تضيع: رقم اللاعب، والاسم، والصورة الرمزية، والإحصائيات (المباريات والفوز والخسارة والتصنيف)، ونوع المنصة، وتاريخ أول وآخر ظهور. الاسم والصورة والإحصائيات تُحذف تلقائيا بعد سنة من عدم اللعب أونلاين. لا نحفظ عنوان الشبكة (IP) في قاعدة البيانات.</p>
+<p>اللعب ضد الكمبيوتر لا يحفظ مبارياتك على الخادم. وقد تتصل اللعبة بالخادم عند تشغيلها برقم اللاعب لتعرف هل لك غرفة ترجع لها، وهل فيه تحديث.</p>
 
 <h2>3. الإعلانات</h2>
 <p>نسخة أندرويد تعرض إعلانات من Google AdMob. قد تجمع Google معرّف الإعلانات في جهازك وبيانات تقنية أخرى لعرض الإعلانات وقياس أدائها، وفق <a href="https://policies.google.com/privacy">سياسة خصوصية Google</a>. يمكنك التحكم بمعرّف الإعلانات أو إعادة ضبطه من إعدادات جهازك.</p>
 
 <h2>4. الصور</h2>
-<p>إذا اخترت صورة من معرض جهازك كصورة رمزية، تُستخدم داخل اللعبة فقط ولا تُرفع لأي خادم.</p>
+<p>إذا اخترت صورة من معرض جهازك كصورة رمزية، تُصغَّر أولا، ثم تُرسل للخادم عند اللعب أونلاين ليراها اللاعبون الذين معك في الغرفة، وتُحفظ مع بياناتك حتى تغيّرها أو تُحذف تلقائيا. لا نصل لأي صورة ثانية في جهازك.</p>
 
 <h2>5. مشاركة البيانات</h2>
-<p>لا نبيع بياناتك. لا نشاركها مع أي جهة سوى مزوّدي الخدمة اللازمين لتشغيل اللعبة (استضافة الخادم وخدمة الإعلانات AdMob).</p>
+<p>لا نبيع بياناتك. لا نشاركها مع أي جهة سوى مزوّدي الخدمة اللازمين لتشغيل اللعبة (Render لاستضافة الخادم، وUpstash لقاعدة البيانات، وTelegram لاستقبال البلاغات، وخدمة الإعلانات Google AdMob).</p>
 
 <h2>6. الأطفال</h2>
 <p>اللعبة موجهة لعامة الجمهور ولا نجمع عمدا بيانات شخصية تعريفية عن الأطفال. لا نطلب الاسم الحقيقي أو البريد أو رقم الجوال. إذا رأيت أن بيانات طفل وصلتنا، راسلنا لحذفها.</p>
 
 <h2>7. حذف بياناتك</h2>
-<p>لحذف بياناتك المحلية احذف اللعبة أو امسح بياناتها من إعدادات الجهاز. ولطلب حذف بياناتك من الخادم (رقم اللاعب والاسم) راسلنا على البريد أدناه مع ذكر رقم اللاعب الظاهر في الإعدادات.</p>
+<p>لحذف بياناتك المحلية احذف اللعبة أو امسح بياناتها من إعدادات الجهاز. أما بيانات الخادم فالاسم والصورة والإحصائيات تُحذف تلقائيا بعد سنة من عدم اللعب أونلاين، وتقدر تغيّر اسمك وصورتك من الإعدادات في أي وقت. ولأي استفسار أو طلب يخص بياناتك راسلنا على البريد أدناه مع ذكر رقم اللاعب الظاهر في الإعدادات.</p>
 
 <h2>8. التواصل</h2>
 <p>لأي استفسار عن الخصوصية: <a href="mailto:aljhnytrky51@gmail.com">aljhnytrky51@gmail.com</a></p>
@@ -60,7 +61,7 @@ body.en #ar{display:none}body.en #en{display:block}
 <p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث أعلى الصفحة.</p>
 </div>
 <div id="en" lang="en" dir="ltr"><h1>Privacy Policy</h1>
-<div class="d">Majabeed card game - Last updated: December 16, 2026</div>
+<div class="d">Majabeed card game - Last updated: December 24, 2026</div>
 
 <p>Majabeed is a Gulf-style card game you can play against the computer or online with friends. This policy explains what we collect and how we use it.</p>
 
@@ -70,7 +71,7 @@ body.en #ar{display:none}body.en #en{display:block}
 <li>Your statistics, match history and settings (sound, table and card style).</li>
 <li>A player ID (such as MJ-XXXXXXXX) that is generated automatically to identify your device.</li>
 </ul>
-<p>This data stays on your device and is removed when you uninstall the game or clear its data.</p>
+<p>If you only play against the computer, this data stays on your device and is removed when you uninstall the game or clear its data. If you play online, a copy is saved on the server as described below.</p>
 
 <h2>2. What is sent to the online play server</h2>
 <p>When you play with friends (creating or joining a room), the server receives:</p>
@@ -79,22 +80,23 @@ body.en #ar{display:none}body.en #en{display:block}
 <li>The room code and the game moves needed to run the match.</li>
 <li>Your network address (IP), used only to protect the game and prevent abuse.</li>
 </ul>
-<p>Playing against the computer does not send any data.</p>
+<p>So that they are not lost, we store in a database (Upstash): your player ID, name, avatar, statistics (matches, wins, losses, rating), platform, and first and last seen dates. The name, avatar and statistics are deleted automatically after one year without online play. IP addresses are not stored in the database.</p>
+<p>Matches against the computer are not saved on the server. On launch the game may contact the server with your player ID to check whether you have a room to return to and whether an update is available.</p>
 
 <h2>3. Ads</h2>
 <p>The Android version shows ads from Google AdMob. Google may collect your device's advertising ID and other technical data to serve and measure ads, as described in the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. You can control or reset your advertising ID in your device settings.</p>
 
 <h2>4. Photos</h2>
-<p>If you pick a photo from your gallery as your avatar, it is used inside the game only and is never uploaded to any server.</p>
+<p>If you pick a photo from your gallery as your avatar, it is first reduced in size, then sent to the server when you play online so the players in your room can see it, and saved with your data until you change it or it is deleted automatically. We do not access any other photo on your device.</p>
 
 <h2>5. Data sharing</h2>
-<p>We do not sell your data. We share it only with the service providers needed to run the game (server hosting and the AdMob ad service).</p>
+<p>We do not sell your data. We share it only with the service providers needed to run the game (Render for server hosting, Upstash for the database, Telegram for receiving reports, and Google AdMob for ads).</p>
 
 <h2>6. Children</h2>
 <p>The game is intended for a general audience, and we do not knowingly collect personally identifiable information from children. We never ask for your real name, email or phone number. If you believe a child's data has reached us, contact us and we will delete it.</p>
 
 <h2>7. Deleting your data</h2>
-<p>To delete your local data, uninstall the game or clear its data in your device settings. To request deletion of your data from the server (player ID and name), email us at the address below and include the player ID shown in Settings.</p>
+<p>To delete your local data, uninstall the game or clear its data in your device settings. On the server, the name, avatar and statistics are deleted automatically after one year without online play, and you can change your name and avatar in Settings at any time. For any question or request about your data, email us at the address below and include the player ID shown in Settings.</p>
 
 <h2>8. Contact</h2>
 <p>For any privacy question: <a href="mailto:aljhnytrky51@gmail.com">aljhnytrky51@gmail.com</a></p>
