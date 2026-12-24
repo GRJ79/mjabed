@@ -141,7 +141,7 @@ footer{text-align:center;color:#8f8260;font-size:13px;padding:30px 0 calc(env(sa
 
  <section id="faq">
   <h2>أسئلة سريعة</h2><p class="sub"> </p>
-  <details><summary>ليش يطلع تحذير وقت تثبيت أندرويد؟</summary><p>التحذير من أندرويد نفسه لأي تطبيق ينزل من خارج متجر قوقل بلاي، ومو معناه إن فيه فيروس. التطبيق بدون إعلانات وما يطلب صلاحيات حساسة.</p></details>
+  <details><summary>ليش يطلع تحذير وقت تثبيت أندرويد؟</summary><p>التحذير من أندرويد نفسه لأي تطبيق ينزل من خارج المتجر، ومو معناه إن فيه فيروس. التطبيق بدون إعلانات وما يطلب صلاحيات حساسة.</p></details>
   <details><summary>هل أحتاج نت؟</summary><p>اللعب ضد الكمبيوتر يشتغل بدون نت داخل التطبيق. الغرف مع أخوياك تحتاج نت.</p></details>
   <details><summary>أول فتح تأخر شوي؟</summary><p>السيرفر ينام إذا ما أحد لعب فترة، وأول فتح قد ياخذ حتى دقيقة، وبعدها يمشي بسرعة.</p></details>
   <details><summary>إذا واجهتني مشكلة أو عندي اقتراح؟</summary><p>من الإعدادات داخل اللعبة اضغط «اقتراحات / الإبلاغ عن مشاكل»، أو راسلنا على <b dir="ltr">mjabeed@hotmail.com</b></p></details>
@@ -160,7 +160,7 @@ footer{text-align:center;color:#8f8260;font-size:13px;padding:30px 0 calc(env(sa
  var PLAY='https://play.google.com/store/apps/details?id=com.turki.majabeed',file=apk.getAttribute('href'),okFile=file&&file!=='#',auto=/[?&]apk=1/.test(location.search);
  function getApk(){var a=document.createElement('a');a.href=file;a.setAttribute('download','majabeed.apk');document.body.appendChild(a);a.click();a.remove()}
  function ask(){var d=document.getElementById('askq');if(d)d.remove();d=document.createElement('div');d.id='askq';
-  d.innerHTML='<div class="askb"><b>عندك اللعبة بالمتجر؟</b><p>لو ضغطت «إيه» وطلع لك إنها غير متوفرة، ارجع هنا واضغط «لا».</p><a class="btn" id="askY" target="_blank" rel="noopener" href="'+PLAY+'">إيه، افتح قوقل بلاي</a><button class="btn alt" id="askN" type="button">لا، نزّل ملف اللعبة</button><button class="askx" id="askX" type="button">رجوع</button></div>';
+  d.innerHTML='<div class="askb"><b>عندك اللعبة بالمتجر؟</b><p>لو ضغطت «إيه» وطلع لك إنها غير متوفرة، ارجع هنا واضغط «لا».</p><a class="btn" id="askY" target="_blank" rel="noopener" href="'+PLAY+'">إيه، افتح المتجر</a><button class="btn alt" id="askN" type="button">لا، نزّل ملف اللعبة</button><button class="askx" id="askX" type="button">رجوع</button></div>';
   document.body.appendChild(d);document.getElementById('askX').onclick=function(){d.remove()};
   document.getElementById('askN').onclick=function(){d.remove();if(okFile){getApk();document.getElementById('apkNote').textContent='بدأ التحميل. بعد ما يخلص افتح الملف واضغط «تثبيت».'}else alert('رابط التحميل يجي قريبًا')}}
  if(isAnd&&!auto)apk.onclick=function(e){e.preventDefault();ask()};

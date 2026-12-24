@@ -11,7 +11,7 @@
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--t);font:15px/1.6 system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif}
 button,input,select{font:inherit;color:inherit}
-.hide{display:none!important}
+.hide{display:none!important}#pfb .empty{padding:14px}
 /* دخول */
 #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
 .lbox{width:100%;max-width:360px;background:var(--p);border:1px solid var(--b);border-radius:14px;padding:26px 22px}
@@ -57,6 +57,15 @@ td.id{font-family:Consolas,monospace;direction:ltr;text-align:right;color:#a9c7f
 .mbox{width:100%;max-width:400px;background:var(--p);border:1px solid var(--b);border-radius:14px;padding:20px}
 .mbox h3{margin:0 0 4px;font-size:17px}.mbox p{margin:0 0 6px;color:var(--m);font-size:13px;direction:ltr;text-align:right}
 .mrow{display:flex;gap:8px;margin-top:16px}.mrow .btn{flex:1}
+.mbox.big{max-width:620px;max-height:92vh;overflow:auto}
+#pfb p,#swb p{direction:rtl;color:var(--t);font-size:14px;display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid var(--b);padding:5px 0;margin:0}#pfb p span,#swb p span{color:var(--m);flex:none}#pfb p b,#swb p b{font-weight:600;text-align:left;overflow-wrap:anywhere}
+.mh{margin:16px 0 8px;font-size:15px}
+.mt{border:1px solid var(--b);border-radius:10px;padding:9px 11px;margin-bottom:8px;background:var(--p2)}
+.mt .r{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.mt .r .g{flex:1;min-width:150px;font-size:14px}.mt .r small{color:var(--m);display:block}
+.mt .d{display:none;margin-top:8px;border-top:1px solid var(--b);padding-top:6px}.mt.op .d{display:block}
+td.loc{white-space:normal;min-width:190px;line-height:1.55}
+.swp{display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;padding:14px 16px}.swp label{margin-top:0}.swp input{direction:ltr;text-align:right;font-family:Consolas,monospace}
+@media(max-width:640px){.swp{grid-template-columns:1fr}}
 #toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--p2);border:1px solid var(--b);padding:9px 16px;border-radius:99px;font-size:14px;z-index:30;opacity:0;pointer-events:none;transition:.25s}
 #toast.on{opacity:1}
 @media(max-width:820px){.cards{grid-template-columns:repeat(2,1fr)}main{padding:12px}header{padding:12px}}
@@ -89,22 +98,26 @@ td.id{font-family:Consolas,monospace;direction:ltr;text-align:right;color:#a9c7f
   <section>
    <h2>الجلسات واللاعبون <span id="pcount"></span></h2>
    <div class="tw"><table>
-    <thead><tr><th>رقم اللاعب</th><th>الاسم</th><th>المنصة</th><th>الغرفة</th><th>الدور</th><th>الاتصال</th><th>آخر نبضة</th><th>إجراءات</th></tr></thead>
+    <thead><tr><th>رقم اللاعب</th><th>الاسم</th><th>المنصة</th><th>الاتصال</th><th>وينه الحين</th><th>الدور</th><th>آخر نبضة</th><th>إجراءات</th></tr></thead>
     <tbody id="pt"></tbody>
    </table></div>
   </section>
   <div class="cards">
-   <div class="card"><small>كل اللاعبين (أونلاين)</small><b id="u1">0</b></div>
-   <div class="card"><small>تطبيق / متصفح</small><b id="u2">0 / 0</b></div>
+   <div class="card"><small>كل اللاعبين المسجلين</small><b id="u1">0</b></div>
+   <div class="card"><small>قوقل بلاي / ملف APK / متصفح</small><b id="u2" style="font-size:21px">0 / 0 / 0</b></div>
    <div class="card"><small>نشطون آخر 24 ساعة</small><b id="u3">0</b></div>
    <div class="card"><small>جدد آخر 24 ساعة</small><b id="u4">0</b></div>
   </div>
   <section>
    <h2>سجل اللاعبين <span id="ucount"></span></h2>
    <div class="tw"><table>
-    <thead><tr><th>رقم اللاعب</th><th>الاسم</th><th>المنصة</th><th>أول ظهور</th><th>آخر ظهور</th><th>إجراءات</th></tr></thead>
+    <thead><tr><th>رقم اللاعب</th><th>الاسم</th><th>المنصة</th><th>أول ظهور</th><th>آخر ظهور</th><th>آخر مكان</th><th>إجراءات</th></tr></thead>
     <tbody id="ut"></tbody>
    </table></div>
+  </section>
+  <section>
+   <h2>تبديل بيانات لاعبين <span>الاسم والصورة والمستوى والإحصائيات وسجل المباريات. الأرقام ما تتغير</span></h2>
+   <div class="swp"><div><label for="sa">رقم اللاعب الأول</label><input id="sa" placeholder="MJ-XXXXXXXX" maxlength="11" autocapitalize="characters" autocomplete="off"></div><div><label for="sb">رقم اللاعب الثاني</label><input id="sb" placeholder="MJ-XXXXXXXX" maxlength="11" autocapitalize="characters" autocomplete="off"></div><button class="btn warn" id="sgo" type="button">عرض وتبديل</button></div>
   </section>
   <section>
    <h2>المحظورون <span id="bcount"></span></h2>
@@ -125,8 +138,12 @@ td.id{font-family:Consolas,monospace;direction:ltr;text-align:right;color:#a9c7f
   <div class="mrow"><button class="btn bad" id="mok">تأكيد الحظر</button><button class="btn" id="mno">إلغاء</button></div>
  </div>
 </div>
+<div id="swm" class="hide" style="position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px;z-index:21">
+ <div class="mbox"><h3>هل أنت متأكد من التبديل؟</h3><div id="swb"></div>
+  <div class="mrow"><button class="btn warn" id="swy">نعم، بدل بياناتهم</button><button class="btn" id="swn">إلغاء</button></div></div>
+</div>
 <div id="pfm" class="hide">
- <div class="mbox">
+ <div class="mbox big">
   <h3>بيانات اللاعب</h3><div id="pfb"></div>
   <div class="mrow"><button class="btn bad" id="pfd">حذف بياناته</button><button class="btn" id="pfx">إغلاق</button></div>
  </div>
@@ -183,35 +200,62 @@ function poll(){
   else{dd.className='dot bad';dt.textContent='فشل الاتصال';nt.textContent='تعذر الاتصال بقاعدة البيانات: '+(d.err||'');nt.classList.remove('hide')}
   banSet={};j.bans.forEach(function(x){banSet[x.pid]=1});drawPlayers(j.players);drawBans(j.bans);if(j.users)drawUsers(j.users)
  }).catch(function(){})}
+var PFN={play:['قوقل بلاي','ok'],apk:['ملف APK (هواوي)','blue'],web:['متصفح','']};
+function pfTag(p){var x=PFN[p]||PFN.web;return tag(x[0],x[1])}
+var LV=['سهل','متوسط','صعب','عبقري','كنق'],PGS={main:'القائمة الرئيسية',play:'قائمة العب',computer:'قائمة العب مع الكمبيوتر',friends:'قائمة العب مع اخوياك',room:'قائمة إنشاء غرفة',level:'قائمة المستويات',look:'شكل اللعب',stats:'إحصائياتي',hist:'سجل المجالس',settings:'الإعدادات',help:'شرح اللعبة',join:'شاشة إدخال رمز الغرفة'};
+function locT(l){if(!l)return '—';var wi=(l.wi||[]).length?' مع: '+l.wi.join('، '):'';
+ if(l.w=='load')return 'شاشة التحميل';if(l.w=='wel')return 'الشاشة الترحيبية (لاعب جديد)';if(l.w=='tut')return 'يلعب القيم التعليمي';
+ if(l.w=='lobby')return 'داخل غرفة '+(l.rm||'')+' (ما بدت)'+wi;
+ if(l.w=='solo')return (l.ov?'شاشة النتيجة، كمبيوتر: ':'يلعب مع الكمبيوتر: ')+(LV[l.lv]||'؟')+' · '+(l.md?'سريع':'عادي')+(l.vs==1?' · واحد ضد واحد':'');
+ if(l.w=='room')return (l.sp?'جمهور في غرفة ':l.ov?'شاشة النتيجة، غرفة ':'يلعب في غرفة ')+(l.rm||'')+' · '+(l.md?'سريع':'عادي')+(l.lv!=null&&!wi?' · بوتات '+LV[l.lv]:'')+wi;
+ return PGS[l.p]||'القوائم'}
+function row(c,a,b){if(b==null||b==='')return;var p=el('p');p.appendChild(el('span','',a));p.appendChild(el('b','',String(b)));c.appendChild(p)}
+function mtype(h){return h.k=='r'?'غرفة '+(h.rm||''):h.k=='c'?'كمبيوتر: '+(LV[h.lv]||'؟'):'مباراة قديمة'}
+function mwho(h,i){var n=(h.nm||[])[i];return n?n+((h.bt||[])[i]?' (كمبيوتر)':''):''}
+function drawM(c,m){c.appendChild(el('h3','mh','سجل المباريات ('+m.length+')'));if(!m.length){c.appendChild(el('div','empty','ما له مباريات محفوظة'));return}
+ m.forEach(function(h){var x=el('div','mt'),r=el('div','r'),w=h.a>h.b?['فوز','ok']:h.a<h.b?['خسارة','bad']:['تعادل','warn'];r.appendChild(tag(w[0],w[1]));
+  var g=el('div','g',h.a+' ضد '+h.b+' · '+mtype(h));g.appendChild(el('small','',fdate(h.d)));r.appendChild(g);
+  var b=el('button','btn','عرض'),d=el('div','d');b.onclick=function(){b.textContent=x.classList.toggle('op')?'إخفاء':'عرض'};r.appendChild(b);x.appendChild(r);
+  row(d,'نوع المباراة',mtype(h));if(h.k=='r'&&(h.bt||[]).indexOf(1)>=0)row(d,'مستوى البوتات',LV[h.lv]);row(d,'الطور',h.mode?'سريع (300)':'عادي');row(d,'الفرق',(h.tn||[]).join(' ضد '));
+  row(d,'خويه',h.vs==1?'واحد ضد واحد':mwho(h,2));row(d,'الخصوم',[mwho(h,1),mwho(h,3)].filter(Boolean).join(' و '));row(d,'مدة اللعب',h.dur?Math.floor(h.dur/60)+' د '+h.dur%60+' ث':'');row(d,'أكبر كومة',h.big);x.appendChild(d);c.appendChild(x)})}
 function drawPlayers(a){
  var b=$('pt');b.textContent='';$('pcount').textContent=a.length?('('+a.length+')'):'';
  if(!a.length){var r=el('tr');var c=el('td','empty','لا توجد جلسات حاليًا');c.colSpan=8;r.appendChild(c);b.appendChild(r);return}
  a.forEach(function(p){
   var r=el('tr');
   td(r,p.pid,'id');td(r,p.name);
-  var t=td(r);t.appendChild(tag(p.pf=='apk'?'Android APK':'Web',p.pf=='apk'?'blue':''));
-  td(r,p.room||'—');
+  var t=td(r);t.appendChild(pfTag(p.pf));
+  var st=td(r);st.appendChild(tag(p.status=='online'?'متصل':p.status=='away'?'برا التطبيق':p.status=='offline'?'منقطع':'طلع',p.status=='online'?'ok':p.status=='away'?'warn':p.status=='offline'?'bad':''));
+  td(r,p.loc?locT(p.loc):p.room?'غرفة '+p.room+' (نسخة قديمة)':'—','loc');
   var ro=td(r);if(p.role)ro.appendChild(tag(p.role=='host'?'مضيف':'لاعب',p.role=='host'?'warn':'')) ;else ro.textContent='—';
-  var st=td(r);st.appendChild(tag(p.status=='online'?'متصل':p.status=='offline'?'منقطع':'خارج غرفة',p.status=='online'?'ok':p.status=='offline'?'bad':''));
   td(r,p.hbAge==null?'—':'قبل '+dur(p.hbAge));
   var ac=td(r),w=el('div','act');
   var k=el('button','btn warn','طرد');k.disabled=!p.room;k.onclick=function(){api('kick',{pid:p.pid}).then(function(j){toast(j.ok?(j.kicked?'تم الطرد':'اللاعب ليس في غرفة'):'فشل الطرد')})};
   var bn=el('button','btn bad',p.banned?'محظور':'حظر');bn.disabled=p.banned;bn.onclick=function(){openBan(p.pid,p.name)};
-  w.appendChild(k);w.appendChild(bn);ac.appendChild(w);b.appendChild(r)})}
+  var vw=el('button','btn','عرض');vw.onclick=function(){openProf(p.pid)};w.appendChild(vw);w.appendChild(k);w.appendChild(bn);ac.appendChild(w);b.appendChild(r)})}
 function drawUsers(u){
- $('u1').textContent=u.total;$('u2').textContent=u.apk+' / '+u.web;$('u3').textContent=u.act24;$('u4').textContent=u.new24;
+ $('u1').textContent=u.total;$('u2').textContent=(u.play||0)+' / '+u.apk+' / '+u.web;$('u3').textContent=u.act24;$('u4').textContent=u.new24;
  $('ucount').textContent=u.total?('(آخر '+u.list.length+' من '+u.total+')'):'';
  var b=$('ut');b.textContent='';
- if(!u.list.length){var r=el('tr');var c=el('td','empty','لا يوجد لاعبون مسجلون بعد');c.colSpan=6;r.appendChild(c);b.appendChild(r);return}
- u.list.forEach(function(x){var r=el('tr');td(r,x.pid,'id');td(r,x.name);var t=td(r);t.appendChild(tag(x.pf=='apk'?'Android APK':'Web',x.pf=='apk'?'blue':''));td(r,x.f?fdate(x.f):'—');td(r,x.l?fdate(x.l):'—');var w=el('div','act'),pb=el('button','btn','عرض');pb.onclick=function(){openProf(x.pid)};w.appendChild(pb);
+ if(!u.list.length){var r=el('tr');var c=el('td','empty','لا يوجد لاعبون مسجلون بعد');c.colSpan=7;r.appendChild(c);b.appendChild(r);return}
+ u.list.forEach(function(x){var r=el('tr');td(r,x.pid,'id');td(r,x.name);var t=td(r);t.appendChild(pfTag(x.pf));td(r,x.f?fdate(x.f):'—');td(r,x.l?fdate(x.l):'—');td(r,locT(x.w),'loc');var w=el('div','act'),pb=el('button','btn','عرض');pb.onclick=function(){openProf(x.pid)};w.appendChild(pb);
   if(banSet[x.pid]){var ub=el('button','btn okb','فك الحظر');ub.onclick=function(){unban(x.pid)};w.appendChild(ub)}else{var bn=el('button','btn bad','حظر');bn.onclick=function(){openBan(x.pid,x.name==='—'?'':x.name)};w.appendChild(bn)}
   td(r).appendChild(w);b.appendChild(r)})}
 var profPid='';
-function openProf(pid){profPid=pid;var c=$('pfb');c.textContent='جاري التحميل';$('pfm').classList.remove('hide');api('prof?pid='+encodeURIComponent(pid)).then(function(j){c.textContent='';if(!j.ok){c.textContent='تعذر الاتصال بقاعدة البيانات';return}if(!j.has){c.textContent='ما له بيانات محفوظة. تنحفظ أول ما يلعب أونلاين بالنسخة الجديدة.';return}
+function openProf(pid){profPid=pid;var c=$('pfb');c.textContent='جاري التحميل';$('pfm').classList.remove('hide');api('prof?pid='+encodeURIComponent(pid)).then(function(j){c.textContent='';if(!j.ok){c.textContent='تعذر الاتصال بقاعدة البيانات';return}if(!j.has){c.textContent='ما له بيانات محفوظة. تنحفظ أول ما يفتح اللعبة بالنسخة الجديدة ويكتب اسمه.';return}
  if(typeof j.av=='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(j.av)){var im=el('img');im.src=j.av;im.style.cssText='width:96px;height:96px;border-radius:50%;display:block;margin:0 auto 10px';c.appendChild(im)}else c.appendChild(el('p','','الصورة: من صور اللعبة رقم '+((+j.av||0)+1)));
- var st=j.st||{};[['الرقم',pid],['الاسم',j.n||'—'],['المباريات',st.gp||0],['الفوز',st.w||0],['الخسارة',st.l||0],['التصنيف',st.rate||0],['آخر حفظ',j.t?fdate(j.t):'—']].forEach(function(z){c.appendChild(el('p','',z[0]+': '+z[1]))})}).catch(function(){c.textContent='تعذر الاتصال'})}
+ var st=j.st||{};[['الرقم',pid],['الاسم',j.n||'—'],['المباريات',st.gp||0],['الفوز',st.w||0],['الخسارة',st.l||0],['التعادل',st.t||0],['نقاط الرتبة',st.rate||0],['أكبر كومة',st.big||0],['أفضل سلسلة',st.best||0],['مربوط بجوال ثابت',j.dv?'نعم':'لا'],['آخر حفظ',j.t?fdate(j.t):'—']].forEach(function(z){row(c,z[0],z[1])});drawM(c,j.m||[])}).catch(function(){c.textContent='تعذر الاتصال'})}
 $('pfx').onclick=function(){$('pfm').classList.add('hide')};
 $('pfd').onclick=function(){var b=$('pfd');if(!b.dataset.s){b.dataset.s=1;b.textContent='اضغط مرة ثانية للتأكيد';setTimeout(function(){b.dataset.s='';b.textContent='حذف بياناته'},4000);return}api('profdel',{pid:profPid}).then(function(j){toast(j.ok?'انحذفت بياناته':'فشل الحذف');$('pfm').classList.add('hide');poll()})};
+/* تبديل بيانات لاعبين */
+var SW=null;
+function pidOf(v){v=String(v||'').toUpperCase().replace(/[^A-Z0-9-]/g,'');if(/^[A-Z0-9]{8}$/.test(v))v='MJ-'+v;return /^MJ-[A-Z0-9]{8}$/.test(v)?v:''}
+$('sgo').onclick=function(){var a=pidOf($('sa').value),b=pidOf($('sb').value);if(!a||!b)return toast('اكتب رقمين صحيحين');if(a==b)return toast('الرقمين نفس الشي');
+ Promise.all([api('prof?pid='+a),api('prof?pid='+b)]).then(function(z){if(!z[0].ok||!z[1].ok)return toast('تعذر الاتصال بقاعدة البيانات');var c=$('swb');c.textContent='';
+  [[a,z[0],z[1]],[b,z[1],z[0]]].forEach(function(q){var s=function(j){return (j.n||j.un||'بدون اسم')+' · '+((j.st||{}).gp||0)+' مباراة · رتبة '+((j.st||{}).rate||0)};var d=el('div','mt');d.appendChild(el('div','id',q[0]));row(d,'الحين',s(q[1]));row(d,'بيصير',s(q[2]));c.appendChild(d)});
+  SW=[a,b];$('swm').classList.remove('hide')}).catch(function(){toast('تعذر الاتصال')})};
+$('swn').onclick=function(){$('swm').classList.add('hide')};
+$('swy').onclick=function(){var b=$('swy');b.disabled=true;api('swap',{a:SW[0],b:SW[1]}).then(function(j){b.disabled=false;$('swm').classList.add('hide');toast(j.ok?'تم التبديل. يوصلهم أول ما يكونون بالقائمة':j.error=='no_a'?'الرقم الأول ما له بيانات':j.error=='no_b'?'الرقم الثاني ما له بيانات':'فشل التبديل');if(j.ok){$('sa').value='';$('sb').value=''}poll()}).catch(function(){b.disabled=false;toast('تعذر الاتصال')})};
 function drawBans(a){
  var b=$('bt');b.textContent='';$('bcount').textContent=a.length?('('+a.length+')'):'';
  if(!a.length){var r=el('tr');var c=el('td','empty','لا يوجد محظورون');c.colSpan=6;r.appendChild(c);b.appendChild(r);return}

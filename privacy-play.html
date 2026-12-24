@@ -27,11 +27,14 @@ p,li{margin:.4em 0}ul{padding-inline-start:1.3em}
 <ul>
 <li><b>اسم اللاعب:</b> الاسم الذي تكتبه بنفسك (حتى 12 حرفًا). يُحفظ على جهازك، ويُرسل لبقية اللاعبين في الغرفة أثناء اللعب الأونلاين.</li>
 <li><b>الصورة الرمزية:</b> صورة من صور اللعبة، أو صورة تختارها من معرضك. تُصغَّر، وتُرسل للسيرفر أثناء اللعب الأونلاين ليراها اللاعبون في غرفتك.</li>
-<li><b>الإعدادات:</b> (شكل الطاولة، الصوت…) تُحفظ على جهازك فقط.</li>
-<li><b>الإحصائيات:</b> (المباريات، الفوز، الخسارة، التصنيف) تُحفظ على جهازك، وتُحفظ نسخة منها على السيرفر إذا لعبت أونلاين.</li>
-<li><b>رقم اللاعب العشوائي:</b> رقم يُنشأ تلقائيًا (مثل MJ-XXXXXXXX) ويُحفظ على جهازك، ويُرسل للسيرفر أثناء اللعب الأونلاين. نستخدمه لإدارة الغرف ومنع الإساءة. لا يمكن ربطه بهويتك الحقيقية.</li>
-<li><b>بيانات الاتصال بالسيرفر:</b> رمز الغرفة، نوع الجهاز (تطبيق أو موقع)، وعنوان الـIP لتنظيم الاتصال والحماية من إساءة الاستخدام. هذه تُحفظ مؤقتًا في ذاكرة السيرفر أثناء اللعب ولا تُخزَّن في قاعدة بيانات دائمة.</li>
-<li><b>سجل اللاعبين:</b> عند اللعب أونلاين يُحفظ في قاعدة بيانات (Upstash) رقم اللاعب والاسم والصورة الرمزية والإحصائيات ونوع الجهاز (تطبيق أو موقع) وتاريخ أول وآخر ظهور، حتى لا تضيع بياناتك ولمنع الإساءة. الاسم والصورة والإحصائيات تُحذف تلقائيًا بعد سنة من عدم اللعب أونلاين. لا نحفظ فيه عنوان الـIP. تقدر تغيّر اسمك وصورتك من الإعدادات في أي وقت.</li>
+<li><b>الإعدادات:</b> (شكل الطاولة، حجم الأزرار…) تُحفظ على جهازك، ونسخة منها مع بياناتك على السيرفر.</li>
+<li><b>الإحصائيات:</b> (المباريات، الفوز، الخسارة، التصنيف) تُحفظ على جهازك، وتُحفظ نسخة منها على السيرفر عند اتصالك بالإنترنت، سواء لعبت ضد الكمبيوتر أو أونلاين.</li>
+<li><b>سجل المباريات:</b> آخر 40 مباراة: التاريخ والنتيجة والطور والمستوى ومدة اللعب، ورمز الغرفة وأسماء اللاعبين الذين لعبوا معك.</li>
+<li><b>النشاط داخل اللعبة:</b> عند فتح اللعبة وأنت متصل بالإنترنت يصل للسيرفر مكانك فيها (أي قائمة، أو مباراة ضد الكمبيوتر ومستواها، أو غرفة وأسماء من معك) لمعرفة المتصلين وحل المشاكل. ويُحفظ آخر مكان.</li>
+<li><b>معرّف الجهاز (أندرويد):</b> نقرأ معرّف أندرويد الخاص بتطبيقنا (Android ID) ونحفظه مشفّرًا بطريقة لا تُعكس، لغرض واحد: أن يرجع لك رقم اللاعب وبياناتك إذا حذفت اللعبة ثم ثبّتها من جديد. لا نستخدمه للإعلانات. يُحذف تلقائيًا بعد سنتين من عدم الاستخدام، أو عند حذف بياناتك.</li>
+<li><b>رقم اللاعب العشوائي:</b> رقم يُنشأ تلقائيًا (مثل MJ-XXXXXXXX) ويُحفظ على جهازك، ويُرسل للسيرفر عند اتصالك بالإنترنت. نستخدمه لحفظ بياناتك وإدارة الغرف ومنع الإساءة. لا يمكن ربطه بهويتك الحقيقية.</li>
+<li><b>بيانات الاتصال بالسيرفر:</b> رمز الغرفة، نوع النسخة (قوقل بلاي أو ملف APK أو موقع)، وعنوان الـIP لتنظيم الاتصال والحماية من إساءة الاستخدام. هذه تُحفظ مؤقتًا في ذاكرة السيرفر أثناء اللعب ولا تُخزَّن في قاعدة بيانات دائمة.</li>
+<li><b>سجل اللاعبين:</b> عند فتح اللعبة وأنت متصل بالإنترنت يُحفظ في قاعدة بيانات (Upstash) رقم اللاعب والاسم والصورة الرمزية والإحصائيات وسجل المباريات ونوع النسخة وتاريخ أول وآخر ظهور، حتى لا تضيع بياناتك ولمنع الإساءة. الاسم والصورة والإحصائيات وسجل المباريات تُحذف تلقائيًا بعد سنة من عدم فتح اللعبة. لا نحفظ فيه عنوان الـIP. تقدر تغيّر اسمك وصورتك من الإعدادات في أي وقت.</li>
 <li><b>الحظر:</b> عند حظر لاعب مسيء، يُحفظ رقمه واسمه وسبب الحظر في قاعدة بيانات (Upstash) حتى لا يعود.</li>
 <li><b>البلاغات والاقتراحات:</b> إذا أرسلت بلاغًا أو اقتراحًا من داخل اللعبة، يصلنا نص رسالتك مع اسمك ونسخة اللعبة ونوع الجهاز ورمز الغرفة، عبر بوت تيليجرام خاص بالمطوّر.</li>
 </ul>
@@ -53,8 +56,8 @@ p,li{margin:.4em 0}ul{padding-inline-start:1.3em}
 
 <h2>6. حذف بياناتك</h2>
 <ul>
-<li>البيانات المحلية: احذف التطبيق أو امسح بياناته.</li>
-<li>بيانات السيرفر (الاسم والصورة والإحصائيات وسجل اللاعب): الاسم والصورة والإحصائيات تُحذف تلقائيًا بعد سنة من عدم اللعب أونلاين. ولأي طلب يخص بياناتك راسلنا مع ذكر رقم اللاعب.</li>
+<li>البيانات المحلية: احذف التطبيق أو امسح بياناته. حذف التطبيق لا يحذف نسخة السيرفر، وترجع لك إذا ثبّتها من جديد على نفس الجهاز.</li>
+<li>بيانات السيرفر (الاسم والصورة والإحصائيات وسجل المباريات ومعرّف الجهاز المشفّر): تُحذف تلقائيًا بعد المدد المذكورة أعلاه. ولأي طلب يخص بياناتك راسلنا مع ذكر رقم اللاعب.</li>
 <li>البلاغات أو سجل الحظر: راسلنا مع ذكر رقم اللاعب.</li>
 </ul>
 
@@ -79,11 +82,14 @@ p,li{margin:.4em 0}ul{padding-inline-start:1.3em}
 <ul>
 <li><b>Player name:</b> the name you type (up to 12 characters). Stored on your device and shared with other players in the same room during online play.</li>
 <li><b>Avatar:</b> a built-in picture, or a photo you choose from your gallery. It is reduced in size and sent to our server during online play so players in your room can see it.</li>
-<li><b>Settings:</b> stored on your device only.</li>
-<li><b>Statistics:</b> (matches, wins, losses, rating) stored on your device, with a copy on our server if you play online.</li>
-<li><b>Random player ID:</b> an automatically generated ID (like MJ-XXXXXXXX) stored on your device and sent to our server during online play, used to manage rooms and prevent abuse. It cannot be linked to your real identity.</li>
-<li><b>Connection data:</b> room code, device type (app or web) and IP address, used to operate the connection and protect against abuse. Kept temporarily in server memory and not stored in a permanent database.</li>
-<li><b>Player log:</b> during online play, your player ID, name, avatar, statistics, device type (app or web) and first/last seen dates are stored in a database (Upstash) so your data is not lost and to prevent abuse. The name, avatar and statistics are deleted automatically after one year without online play. IP addresses are not stored in it. You can change your name and avatar in Settings at any time.</li>
+<li><b>Settings:</b> stored on your device, with a copy kept with your data on our server.</li>
+<li><b>Statistics:</b> (matches, wins, losses, rating) stored on your device, with a copy on our server while you are connected to the internet, whether you play against the computer or online.</li>
+<li><b>Match history:</b> your last 40 matches: date, result, mode, level and duration, plus the room code and the names of the players who played with you.</li>
+<li><b>In-game activity:</b> while the game is open and connected, the server receives where you are in it (which menu, a match against the computer and its level, or a room and the names of the players with you), used to see who is online and to fix problems. The last place is stored.</li>
+<li><b>Device identifier (Android):</b> we read the Android ID that is specific to our app and store it only as an irreversible hash, for one purpose: to give you back your player ID and data if you uninstall and reinstall the game. It is not used for advertising. It is deleted automatically after two years without use, or when your data is deleted.</li>
+<li><b>Random player ID:</b> an automatically generated ID (like MJ-XXXXXXXX) stored on your device and sent to our server while you are connected, used to save your data, manage rooms and prevent abuse. It cannot be linked to your real identity.</li>
+<li><b>Connection data:</b> room code, version type (Google Play, APK file or web) and IP address, used to operate the connection and protect against abuse. Kept temporarily in server memory and not stored in a permanent database.</li>
+<li><b>Player log:</b> when you open the game while connected, your player ID, name, avatar, statistics, match history, version type and first/last seen dates are stored in a database (Upstash) so your data is not lost and to prevent abuse. The name, avatar, statistics and match history are deleted automatically after one year without opening the game. IP addresses are not stored in it. You can change your name and avatar in Settings at any time.</li>
 <li><b>Bans:</b> when an abusive player is banned, their player ID, name and the reason are stored in a database (Upstash).</li>
 <li><b>Reports and suggestions:</b> if you send one from inside the game, we receive your message, name, app version, device type and room code through a private Telegram bot.</li>
 </ul>
@@ -99,7 +105,7 @@ p,li{margin:.4em 0}ul{padding-inline-start:1.3em}
 <p>The game is not directed at children under 13 and we do not knowingly collect their data. If you believe a child has sent data, contact us and we will delete it.</p>
 
 <h2>6. Deleting your data</h2>
-<ul><li>Local data: delete the app or clear its data.</li><li>Server data (name, avatar, statistics, player record): the name, avatar and statistics are deleted automatically after one year without online play. For any request about your data, email us with your player ID.</li><li>Reports or ban records: email us with your player ID.</li></ul>
+<ul><li>Local data: delete the app or clear its data. Deleting the app does not delete the server copy, which comes back if you reinstall on the same device.</li><li>Server data (name, avatar, statistics, match history, hashed device identifier): deleted automatically after the periods stated above. For any request about your data, email us with your player ID.</li><li>Reports or ban records: email us with your player ID.</li></ul>
 
 <h2>7. Security</h2>
 <p>Connections to our server use HTTPS. No method of transmission or storage is 100% secure, so please do not enter personal information as your name.</p>

@@ -27,17 +27,20 @@ body.en #ar{display:none}body.en #en{display:block}
 <li>إحصائياتك وسجل المباريات والإعدادات (الصوت، شكل الطاولة والورق).</li>
 <li>رقم اللاعب (مثل MJ-XXXXXXXX) الذي يُنشأ تلقائيا لتعريف جهازك.</li>
 </ul>
-<p>إذا لعبت ضد الكمبيوتر فقط تبقى هذه البيانات على جهازك، وتُحذف عند حذف اللعبة أو مسح بياناتها. وإذا لعبت أونلاين تُحفظ نسخة منها على الخادم كما في القسم التالي.</p>
+<p>وتُحفظ نسخة منها على الخادم عند اتصالك بالإنترنت كما في القسم التالي.</p>
 
-<h2>2. ما نرسله لخادم اللعب الأونلاين</h2>
-<p>عند اللعب مع الأصدقاء (إنشاء غرفة أو الانضمام لها) يُرسل للخادم:</p>
+<h2>2. ما نرسله للخادم</h2>
+<p>عند فتح اللعبة وأنت متصل بالإنترنت يُرسل للخادم:</p>
 <ul>
-<li>رقم اللاعب واسمه ونوع المنصة (أندرويد أو ويب).</li>
+<li>رقم اللاعب واسمه ونوع النسخة (قوقل بلاي أو ملف APK أو موقع).</li>
+<li><b>النشاط داخل اللعبة:</b> عند فتح اللعبة وأنت متصل بالإنترنت يصل للسيرفر مكانك فيها (أي قائمة، أو مباراة ضد الكمبيوتر ومستواها، أو غرفة وأسماء من معك) لمعرفة المتصلين وحل المشاكل. ويُحفظ آخر مكان.</li>
+<li><b>سجل المباريات:</b> آخر 40 مباراة: التاريخ والنتيجة والطور والمستوى ومدة اللعب، ورمز الغرفة وأسماء اللاعبين الذين لعبوا معك.</li>
+<li><b>معرّف الجهاز (أندرويد):</b> نقرأ معرّف أندرويد الخاص بتطبيقنا (Android ID) ونحفظه مشفّرًا بطريقة لا تُعكس، لغرض واحد: أن يرجع لك رقم اللاعب وبياناتك إذا حذفت اللعبة ثم ثبّتها من جديد. لا نستخدمه للإعلانات. يُحذف تلقائيًا بعد سنتين من عدم الاستخدام، أو عند حذف بياناتك.</li>
 <li>رمز الغرفة وحركات اللعب اللازمة لتشغيل المباراة.</li>
 <li>عنوان الشبكة (IP)، ويُستخدم فقط لحماية اللعبة ومنع الإساءة والتخريب.</li>
 </ul>
-<p>وتُحفظ في قاعدة بيانات (Upstash) حتى لا تضيع: رقم اللاعب، والاسم، والصورة الرمزية، والإحصائيات (المباريات والفوز والخسارة والتصنيف)، ونوع المنصة، وتاريخ أول وآخر ظهور. الاسم والصورة والإحصائيات تُحذف تلقائيا بعد سنة من عدم اللعب أونلاين. لا نحفظ عنوان الشبكة (IP) في قاعدة البيانات.</p>
-<p>اللعب ضد الكمبيوتر لا يحفظ مبارياتك على الخادم. وقد تتصل اللعبة بالخادم عند تشغيلها برقم اللاعب لتعرف هل لك غرفة ترجع لها، وهل فيه تحديث.</p>
+<p>وتُحفظ في قاعدة بيانات (Upstash) حتى لا تضيع: رقم اللاعب، والاسم، والصورة الرمزية، والإحصائيات (المباريات والفوز والخسارة والتصنيف)، وسجل المباريات، والإعدادات، ومعرّف الجهاز المشفّر، ونوع النسخة، وتاريخ أول وآخر ظهور. الاسم والصورة والإحصائيات وسجل المباريات تُحذف تلقائيا بعد سنة من عدم فتح اللعبة. لا نحفظ عنوان الشبكة (IP) في قاعدة البيانات.</p>
+<p>وتتصل اللعبة بالخادم عند تشغيلها لتعرف هل لك غرفة ترجع لها، وهل فيه تحديث.</p>
 
 <h2>3. الإعلانات</h2>
 <p>نسخة أندرويد تعرض إعلانات من Google AdMob. قد تجمع Google معرّف الإعلانات في جهازك وبيانات تقنية أخرى لعرض الإعلانات وقياس أدائها، وفق <a href="https://policies.google.com/privacy">سياسة خصوصية Google</a>. يمكنك التحكم بمعرّف الإعلانات أو إعادة ضبطه من إعدادات جهازك.</p>
@@ -52,7 +55,7 @@ body.en #ar{display:none}body.en #en{display:block}
 <p>اللعبة موجهة لعامة الجمهور ولا نجمع عمدا بيانات شخصية تعريفية عن الأطفال. لا نطلب الاسم الحقيقي أو البريد أو رقم الجوال. إذا رأيت أن بيانات طفل وصلتنا، راسلنا لحذفها.</p>
 
 <h2>7. حذف بياناتك</h2>
-<p>لحذف بياناتك المحلية احذف اللعبة أو امسح بياناتها من إعدادات الجهاز. أما بيانات الخادم فالاسم والصورة والإحصائيات تُحذف تلقائيا بعد سنة من عدم اللعب أونلاين، وتقدر تغيّر اسمك وصورتك من الإعدادات في أي وقت. ولأي استفسار أو طلب يخص بياناتك راسلنا على البريد أدناه مع ذكر رقم اللاعب الظاهر في الإعدادات.</p>
+<p>لحذف بياناتك المحلية احذف اللعبة أو امسح بياناتها من إعدادات الجهاز. حذف اللعبة لا يحذف نسخة الخادم، وترجع لك إذا ثبّتها من جديد على نفس الجهاز. وبيانات الخادم تُحذف تلقائيا بعد المدد المذكورة أعلاه، وتقدر تغيّر اسمك وصورتك من الإعدادات في أي وقت. ولأي استفسار أو طلب يخص بياناتك راسلنا على البريد أدناه مع ذكر رقم اللاعب الظاهر في الإعدادات.</p>
 
 <h2>8. التواصل</h2>
 <p>لأي استفسار عن الخصوصية: <a href="mailto:aljhnytrky51@gmail.com">aljhnytrky51@gmail.com</a></p>
@@ -71,17 +74,20 @@ body.en #ar{display:none}body.en #en{display:block}
 <li>Your statistics, match history and settings (sound, table and card style).</li>
 <li>A player ID (such as MJ-XXXXXXXX) that is generated automatically to identify your device.</li>
 </ul>
-<p>If you only play against the computer, this data stays on your device and is removed when you uninstall the game or clear its data. If you play online, a copy is saved on the server as described below.</p>
+<p>A copy is saved on the server while you are connected to the internet, as described below.</p>
 
-<h2>2. What is sent to the online play server</h2>
-<p>When you play with friends (creating or joining a room), the server receives:</p>
+<h2>2. What is sent to the server</h2>
+<p>When you open the game while connected to the internet, the server receives:</p>
 <ul>
-<li>Your player ID, name and platform (Android or web).</li>
+<li>Your player ID, name and version type (Google Play, APK file or web).</li>
+<li><b>In-game activity:</b> while the game is open and connected, the server receives where you are in it (which menu, a match against the computer and its level, or a room and the names of the players with you), used to see who is online and to fix problems. The last place is stored.</li>
+<li><b>Match history:</b> your last 40 matches: date, result, mode, level and duration, plus the room code and the names of the players who played with you.</li>
+<li><b>Device identifier (Android):</b> we read the Android ID that is specific to our app and store it only as an irreversible hash, for one purpose: to give you back your player ID and data if you uninstall and reinstall the game. It is not used for advertising. It is deleted automatically after two years without use, or when your data is deleted.</li>
 <li>The room code and the game moves needed to run the match.</li>
 <li>Your network address (IP), used only to protect the game and prevent abuse.</li>
 </ul>
-<p>So that they are not lost, we store in a database (Upstash): your player ID, name, avatar, statistics (matches, wins, losses, rating), platform, and first and last seen dates. The name, avatar and statistics are deleted automatically after one year without online play. IP addresses are not stored in the database.</p>
-<p>Matches against the computer are not saved on the server. On launch the game may contact the server with your player ID to check whether you have a room to return to and whether an update is available.</p>
+<p>So that they are not lost, we store in a database (Upstash): your player ID, name, avatar, statistics (matches, wins, losses, rating), match history, settings, hashed device identifier, version type, and first and last seen dates. The name, avatar, statistics and match history are deleted automatically after one year without opening the game. IP addresses are not stored in the database.</p>
+<p>On launch the game contacts the server with your player ID to check whether you have a room to return to and whether an update is available.</p>
 
 <h2>3. Ads</h2>
 <p>The Android version shows ads from Google AdMob. Google may collect your device's advertising ID and other technical data to serve and measure ads, as described in the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. You can control or reset your advertising ID in your device settings.</p>
@@ -96,7 +102,7 @@ body.en #ar{display:none}body.en #en{display:block}
 <p>The game is intended for a general audience, and we do not knowingly collect personally identifiable information from children. We never ask for your real name, email or phone number. If you believe a child's data has reached us, contact us and we will delete it.</p>
 
 <h2>7. Deleting your data</h2>
-<p>To delete your local data, uninstall the game or clear its data in your device settings. On the server, the name, avatar and statistics are deleted automatically after one year without online play, and you can change your name and avatar in Settings at any time. For any question or request about your data, email us at the address below and include the player ID shown in Settings.</p>
+<p>To delete your local data, uninstall the game or clear its data in your device settings. Deleting the game does not delete the server copy, which comes back if you reinstall on the same device. Server data is deleted automatically after the periods stated above, and you can change your name and avatar in Settings at any time. For any question or request about your data, email us at the address below and include the player ID shown in Settings.</p>
 
 <h2>8. Contact</h2>
 <p>For any privacy question: <a href="mailto:aljhnytrky51@gmail.com">aljhnytrky51@gmail.com</a></p>

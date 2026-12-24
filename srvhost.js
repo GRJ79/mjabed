@@ -144,13 +144,13 @@ function inR(id){return !!id&&!!NET.mem[id]&&!NET.mem[id].bye&&(slotOf(id)!=null
 function admPick(){var a=NET.admin,i,id;if(DA!==a){DA=a;DN=0}
  if(inR(a)){if(con(a)){DN=0;NOGR=0;return a}
   if(!DN)DN=Date.now();
-  var g=NOGR?0:(C.bg&&C.bg(a))?(C.open(a)?300000:90000):(S&&S.over?60000:15000);
+  var g=NOGR?0:(C.bg&&C.bg(a))?(C.open(a)?300000:45000):(S&&S.over?60000:15000);
   if(Date.now()-DN<g)return a}
  for(i=0;i<4;i++){id=NET.slots[i];if(id!==a&&inR(id)&&con(id)){NOGR=0;return id}}
  for(i=0;i<4;i++){id=NET.specs[i];if(id!==a&&inR(id)&&con(id)){NOGR=0;return id}}
  return a}
 /* نبلغ الكل مين المضيف وهل اللعبة موقفة، عشان أزرار الاستئناف تطلع عند الصح */
-function hst(to){var a=NET.admin;snd({m:'hst',a:a||'',nm:a&&NET.mem[a]?NET.mem[a].name:'',pz:(PZ&&!EPZ)?1:0},to||'*')}
+function hst(to){var a=NET.admin;snd({m:'hst',a:a||'',nm:a&&NET.mem[a]?NET.mem[a].name:'',pz:(PZ&&!EPZ)?1:0,lv:NET.lv},to||'*')}
 function admPush(force){var a=admPick();if(a!==NET.admin){if(NET.admin)snd({m:'admi',admin:0},NET.admin);NET.admin=a;force=1;snd({m:'admi',admin:1},a);hst();setTimeout(function(){try{offPush();bc()}catch(e){}},100)}
  if(!a)return;
  var d={m:'admi',admin:1,pnd:(NET.pnd||[]).map(function(id){return {id:id,name:NET.mem[id]?NET.mem[id].name:''}}),

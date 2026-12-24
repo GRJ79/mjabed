@@ -163,6 +163,7 @@ function banOf(pid) {
   return b;
 }
 const banInfo = (b) => ({ reason: b.reason || '', until: b.until || 0 });
+const pfOf = (v) => (v === 'apk' || v === 'play') ? v : 'web';   /* apk = ملف APK (هواوي)، play = قوقل بلاي */
 const cleanPid = (v) => String(v || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
 /* ---- سجل اللاعبين الأونلاين (دائم في Upstash): الرقم، الاسم، المنصة، أول وآخر ظهور. بدون IP ---- */
 const users = new Map();                      /* pid → {n, pf, f, l} */
@@ -186,18 +187,22 @@ usersLoad();
 function usersFlush() {
   if (!DB.on || !usersLoaded || !usersDirty.size) return;
   const args = ['HSET', 'mj:users']; const sent = [];
-  usersDirty.forEach((pid) => { const u = users.get(pid); if (u && sent.length < 50) { args.push(pid, JSON.stringify(u)); sent.push(pid); } });
+  usersDirty.forEach((pid) => { const u = users.get(pid); if (u && sent.length < 50) { args.push(pid, JSON.stringify(u, (k, v) => k === '_w' ? undefined : v)); sent.push(pid); } });
   if (!sent.length) return;
   dbCmd(args, (e) => { if (!e) sent.forEach((pid) => usersDirty.delete(pid)); });
 }
 setInterval(usersFlush, 20000).unref();
+/* اللي انحذفت بياناته ما نسجله من جديد (العلامة نفسها ما فيها إلا الرقم) */
+const DELD = new Set(), delKey = (pid) => 'mj:x:' + pid;
+function isDel(pid, cb) { if (DELD.has(pid)) return cb(true); if (!DB.on) return cb(false); dbCmd(['GET', delKey(pid)], (e, v) => { if (!e && v) DELD.add(pid); cb(!e && !!v); }); }
 function recordUser(p) {
-  if (!p || !p.pid) return;
+  if (!p || !p.pid || DELD.has(p.pid)) return;
   const now = Date.now();
   let u = users.get(p.pid);
   if (!u) { u = { n: '', pf: p.pf || 'web', f: now, l: now }; users.set(p.pid, u); usersDirty.add(p.pid); }
   if (p.name && p.name !== u.n) { u.n = p.name; usersDirty.add(p.pid); }
   if (p.pf && p.pf !== u.pf) { u.pf = p.pf; usersDirty.add(p.pid); }
+  if (p.loc) { const w = JSON.stringify(p.loc); if (w !== u._w) { u._w = w; u.w = p.loc; usersDirty.add(p.pid); } }
   if (now - u.l > 600000) { u.l = now; usersDirty.add(p.pid); } else if (now > u.l) u.l = now;
 }
 function touch(pid, patch) {
@@ -214,20 +219,82 @@ function lastSet(pid, code, id) { if (!pid || !code) return; LASTR.delete(pid); 
 
 /* ---- بيانات اللاعبين الدائمة: mj:p:<الرقم> = {n, av, st, h, t}. تنحذف لحالها بعد سنة بدون لعب ---- */
 const PROF_TTL = 31536000, STK = ['gp', 'w', 'l', 't', 'big', 'best', 'ic', 'rate', 'fav'];
+const DEV_TTL = 63072000, devKey = (d) => 'mj:d:' + crypto.createHash('sha256').update('mjd|' + d).digest('hex').slice(0, 40);
 const profKey = (pid) => 'mj:p:' + pid, profHash = (tk) => crypto.createHash('sha256').update('mjp|' + tk).digest('hex').slice(0, 40);
 const profHit = new Map(), DELREQ = new Map();
 setInterval(() => { const n = Date.now(); profHit.forEach((v, k) => { if (n - v.t > 60000) profHit.delete(k); }); }, 60000).unref();
 function profGet(pid, cb) { dbCmd(['GET', profKey(pid)], (e, v) => { if (e) return cb(e); let o = null; try { o = v ? JSON.parse(v) : null; } catch (x) {} cb(null, o); }); }
-function profDel(pid, cb) { dbCmd(['DEL', profKey(pid)], (e) => { if (e) return cb(e); users.delete(pid); usersDirty.delete(pid); dbCmd(['HDEL', 'mj:users', pid], (e2) => cb(e2)); }); }
+function profDel(pid, cb) {
+  profGet(pid, (e0, o) => {
+    const ks = ['DEL', profKey(pid)]; if (o && /^mj:d:[0-9a-f]{40}$/.test(o.d || '')) ks.push(o.d);
+    dbCmd(ks, (e) => { if (e) return cb(e); users.delete(pid); usersDirty.delete(pid); FORCE.delete(pid); DELD.add(pid); dbCmd(['SET', delKey(pid), '1', 'EX', String(PROF_TTL)], () => {}); dbCmd(['HDEL', 'mj:users', pid], (e2) => cb(e2)); });
+  });
+}
+/* لو الأدمن بدل بيانات لاعب: جواله لازم يسحب الجديدة قبل ما يرفع أي شي */
+const FORCE = new Map();
+/* سجل مباريات اللاعب (آخر 40): النوع والمستوى والنتيجة ومين لعب معه */
+function cleanM(a) {
+  const n = (x, m) => Math.max(-99999, Math.min(m || 99999, Math.round(+x || 0))), nm = (x) => clip(x, 12);
+  return (Array.isArray(a) ? a : []).slice(0, 40).map((h) => h && typeof h === 'object' ? {
+    d: Math.max(0, Math.min(Date.now() + 86400000, Math.round(+h.d || 0))), k: h.k === 'r' ? 'r' : h.k === 'c' ? 'c' : '', lv: h.lv == null ? null : n(h.lv, 4), mode: h.mode ? 1 : 0, vs: h.vs == 1 ? 1 : 2,
+    a: n(h.a), b: n(h.b), big: n(h.big), dur: n(h.dur), rm: /^\d{4}$/.test(h.rm || '') ? h.rm : '',
+    tn: (Array.isArray(h.tn) ? h.tn : []).slice(0, 2).map(nm), nm: (Array.isArray(h.nm) ? h.nm : []).slice(0, 4).map(nm), bt: (Array.isArray(h.bt) ? h.bt : []).slice(0, 4).map((x) => x ? 1 : 0) } : null).filter(Boolean);
+}
+const cleanX = (x) => typeof x === 'string' && /^[A-Za-z0-9+/=]{0,1600}$/.test(x) ? x : '';
+const profOut = (o) => ({ n: o.n, av: o.av, st: o.st, m: o.m || [], x: o.x || '', f: o.f || 0 });
+/* الجوال له رقم ثابت ما يتغير لو حذف اللعبة ورجع نزلها (رقم أندرويد، وينحفظ مشفر). نربطه برقم اللاعب عشان ترجع بياناته */
+function devRoute(req, res, u) {
+  const pid = cleanPid(u.query.pid), tk = cleanTk(u.query.tk), out = (c, o) => jsonOut(res, c, o, CORS);
+  if (req.method !== 'POST' || !/^MJ-[A-Z0-9]{8}$/.test(pid) || !tk) return out(400, { ok: false });
+  if (!DB.on) return out(200, { ok: false, why: 'db' });
+  if (!profRate(ipOf(req))) return out(429, { ok: false });
+  readJson(req, (b) => {
+    const d = String((b && b.d) || ''); if (!/^[A-Za-z0-9-]{8,64}$/.test(d) || /^0+$/.test(d)) return out(400, { ok: false });
+    const k = devKey(d), bad = () => out(200, { ok: false, why: 'db' });
+    /* نربط الجوال بالرقم الحالي، بس لو اللي يطلب هو صاحب الرقم */
+    const bind = () => profGet(pid, (e, o) => { if (e) return bad(); if (o && o.h && o.h !== profHash(tk)) return out(403, { ok: false }); dbCmd(['SET', k, pid, 'EX', String(DEV_TTL)], (e2) => out(200, { ok: !e2, pid })); });
+    dbCmd(['GET', k], (e, old) => {
+      if (e) return bad(); old = cleanPid(old);
+      if (!old || old === pid || !b.fresh) return bind();
+      profGet(old, (e2, o) => {
+        if (e2) return bad(); const us = users.get(old);
+        if (!o && !us) return bind();
+        o = o || { n: us.n || '', av: 0, st: {} }; o.h = profHash(tk); o.t = Date.now(); o.d = k;
+        dbCmd(['SET', profKey(old), JSON.stringify(o), 'EX', String(PROF_TTL)], (e3) => { if (e3) return bad(); users.delete(pid); usersDirty.delete(pid); players.delete(pid); dbCmd(['HDEL', 'mj:users', pid], () => {}); out(200, Object.assign({ ok: true, restore: 1, pid: old }, profOut(o))); });
+      });
+    });
+  }, 2000, 1);
+}
+function profRate(ip) { const h = profHit.get(ip) || { t: Date.now(), n: 0 }; h.n++; profHit.set(ip, h); return h.n <= 120; }
+/* وين اللاعب الحين: أي قائمة، أو يلعب وش ومع مين. توصل من كل لاعب فاتح اللعبة حتى لو ما دخل غرفة */
+const LOCW = ['load', 'wel', 'menu', 'lobby', 'solo', 'room', 'tut'];
+function presRoute(req, res, u) {
+  const pid = cleanPid(u.query.pid), out = (c, o) => jsonOut(res, c, o, CORS);
+  if (req.method !== 'POST' || !/^MJ-[A-Z0-9]{8}$/.test(pid)) return out(400, { ok: false });
+  const h = presHit.get(pid) || { t: Date.now(), n: 0 }; if (Date.now() - h.t > 60000) { h.t = Date.now(); h.n = 0; } h.n++; presHit.set(pid, h); if (h.n > 60) return out(429, { ok: false });
+  readJson(req, (b) => {
+    if (!b) return out(400, { ok: false });
+    const w = LOCW.indexOf(b.w) >= 0 ? b.w : 'menu', loc = { w };
+    if (w === 'menu') loc.p = clip(b.p, 14).replace(/[^A-Za-z]/g, '');
+    if (w === 'solo' || w === 'room') { loc.lv = b.lv == null ? null : Math.max(0, Math.min(4, Math.round(+b.lv || 0))); loc.md = b.md ? 1 : 0; loc.vs = b.vs == 1 ? 1 : 2; if (b.sp) loc.sp = 1; if (b.ov) loc.ov = 1; }
+    if ((w === 'room' || w === 'lobby') && /^\d{4}$/.test(b.rm || '')) loc.rm = b.rm;
+    if (w === 'room' || w === 'lobby') loc.wi = (Array.isArray(b.wi) ? b.wi : []).slice(0, 8).map((x) => clip(x, 12)).filter(Boolean);
+    const add = () => { touch(pid, { name: clip(u.query.nm, 12) || undefined, pf: pfOf(u.query.pf), ip: ipOf(req), loc, locT: Date.now(), away: b.bg ? 1 : 0, ver: clip(b.v, 10) });
+    out(200, { ok: true, f: FORCE.get(pid) || 0 }); };
+    if (usersLoaded && !users.has(pid)) return isDel(pid, (x) => x ? out(200, { ok: true, gone: 1 }) : add());
+    add();
+  }, 3000, 1);
+}
+const presHit = new Map(); setInterval(() => { const n = Date.now(); presHit.forEach((v, k) => { if (n - v.t > 120000) presHit.delete(k); }); }, 120000).unref();
 const cleanAv = (a) => (typeof a === 'string' && a.length < 40000 && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(a)) ? a : Math.max(0, Math.min(99, Math.floor(+a) || 0));
 function profRoute(req, res, u) {
   const pid = cleanPid(u.query.pid), tk = cleanTk(u.query.tk), out = (c, o) => jsonOut(res, c, o, CORS);
   if (!/^MJ-[A-Z0-9]{8}$/.test(pid) || !tk) return out(400, { ok: false });
   if (!DB.on && u.query.req !== '1') return out(200, { ok: false, why: 'db' });
-  const ip = ipOf(req), h = profHit.get(ip) || { t: Date.now(), n: 0 }; h.n++; profHit.set(ip, h);
-  if (h.n > 40) return out(429, { ok: false });
+  const ip = ipOf(req);
+  if (!profRate(ip)) return out(429, { ok: false });
   const own = (cb) => profGet(pid, (e, o) => { if (e) return out(200, { ok: false, why: 'db' }); if (o && o.h && o.h !== profHash(tk)) return out(403, { ok: false }); cb(o); });
-  if (req.method === 'GET') return own((o) => out(200, o ? { ok: true, has: 1, n: o.n, av: o.av, st: o.st } : { ok: true, has: 0 }));
+  if (req.method === 'GET') return own((o) => out(200, o ? Object.assign({ ok: true, has: 1 }, profOut(o)) : { ok: true, has: 0 }));
   if (req.method !== 'POST') return out(405, { ok: false });
   if (u.query.del === '1') return own(() => profDel(pid, (e) => out(200, { ok: !e })));
   /* طلب حذف البيانات: يوصل لصاحب اللعبة على التلجرام بكل معلومات اللاعب */
@@ -241,7 +308,7 @@ function profRoute(req, res, u) {
       const lines = ['🗑 طلب حذف بيانات من لعبة المجابيد', '', '🆔 رقم اللاعب: ' + pid, '👤 الاسم: ' + (clip((o && o.n) || us.n || b.n, 20) || 'غير معروف'),
         '🖼 الصورة: ' + (typeof av === 'string' || av === -1 ? 'صورة من معرضه' : 'من صور اللعبة رقم ' + (n0(av) + 1)),
         '🎮 المباريات: ' + n0(st.gp) + ' | الفوز: ' + n0(st.w) + ' | الخسارة: ' + n0(st.l) + ' | التصنيف: ' + n0(st.rate),
-        '📱 الجهاز: ' + (us.pf === 'apk' ? 'تطبيق' : us.pf ? 'متصفح' : 'غير معروف') + ' | الإصدار: ' + (clip(b.ver, 20) || '-'),
+        '📱 الجهاز: ' + (us.pf === 'play' ? 'قوقل بلاي' : us.pf === 'apk' ? 'ملف APK' : us.pf ? 'متصفح' : 'غير معروف') + ' | الإصدار: ' + (clip(b.ver, 20) || '-'),
         '📅 أول ظهور: ' + dt(us.f), '📅 آخر ظهور: ' + dt(us.l), '💾 بيانات محفوظة: ' + (e ? 'تعذر الفحص' : o ? 'نعم، آخر حفظ ' + dt(o.t) : 'لا'),
         '', 'للحذف: لوحة التحكم، سجل اللاعبين، زر «عرض» جنب رقمه، ثم «حذف بياناته».'];
       tgSend(lines.join('\n'), (er) => { if (er) return out(er.message === 'not_configured' ? 503 : 502, { ok: false }); if (DELREQ.size > 5000) DELREQ.clear(); DELREQ.set(pid, now); out(200, { ok: true }); });
@@ -249,17 +316,40 @@ function profRoute(req, res, u) {
   }, 4000, 1);
   return readJson(req, (b) => {
     if (!b) return out(400, { ok: false });
-    own(() => {
-      const st = {}; STK.forEach((k) => { const v = +(b.st || {})[k]; if (isFinite(v)) st[k] = Math.max(-1e7, Math.min(1e7, Math.round(v))); });
-      dbCmd(['SET', profKey(pid), JSON.stringify({ n: clip(b.n, 12), av: cleanAv(b.av), st, h: profHash(tk), t: Date.now() }), 'EX', String(PROF_TTL)], (e) => out(200, { ok: !e }));
+    own((o) => {
+      if (!o) return isDel(pid, (x) => x ? out(200, { ok: false, gone: 1 }) : save(o));
+      save(o);
     });
-  }, 60000, 1);
+    function save(o) {
+      if (o && o.f && +b.f !== o.f) { FORCE.set(pid, o.f); return out(200, { ok: false, force: o.f }); }
+      const st = {}; STK.forEach((k) => { const v = +(b.st || {})[k]; if (isFinite(v)) st[k] = Math.max(-1e7, Math.min(1e7, Math.round(v))); });
+      dbCmd(['SET', profKey(pid), JSON.stringify({ n: clip(b.n, 12), av: cleanAv(b.av), st, m: b.m ? cleanM(b.m) : (o && o.m) || [], x: b.x != null ? cleanX(b.x) : (o && o.x) || '', f: (o && o.f) || 0, d: (b.d && /^[A-Za-z0-9-]{8,64}$/.test(b.d)) ? devKey(b.d) : (o && o.d) || '', h: profHash(tk), t: Date.now() }), 'EX', String(PROF_TTL)], (e) => out(200, { ok: !e }));
+    }
+  }, 90000, 1);
 }
 const ipOf = (req) => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'x').split(',')[0].trim();
+/* الغرفة قبل بداية اللعبة: لو المضيف طلع أو قفل اللعبة، تنتقل لأول لاعب متصل. ما تبقى غرفة بدون مضيف */
+function lobbyPass(r) {
+  if (r.vm || r.keep || !r.host) return false;
+  const old = r.host; let id = '';
+  r.clients.forEach((cr, k) => { const h = r.hb.get(k); if (!id && k !== old && r.lb.has(k) && h && !h.gone) id = k; });
+  if (!id) return false;
+  r.host = id; r.hpz = 0; r.lt = 0; r.lx.add(old); r.lx.delete(id);
+  r.clients.forEach((cr, k) => { if (k !== old) sendSSE(cr, { m: 'ev', ev: 'lbh', id: id, old: old }); });
+  return true;
+}
+function lobbySweep(r, now) {
+  if (r.vm || r.keep || !r.host || !r.clients.size) { r.lt = 0; return; }
+  const h = r.hb.get(r.host), open = r.clients.has(r.host);
+  if (open && h && !h.gone) { r.lt = 0; return; }
+  if (!r.lt) { r.lt = now; return; }
+  if (now - r.lt > (r.bg.has(r.host) ? (open ? 300000 : 45000) : 15000)) lobbyPass(r);
+}
 function roomPresenceSweep() {
   const now = Date.now();
   rooms.forEach((r) => {
     if (!r.hb) return;
+    lobbySweep(r, now);
     r.hb.forEach((h, id) => {
       if (!r.clients.has(id)) { r.hb.delete(id); return; }
       if (h.hbs && !h.gone && now - h.t > GONE_MS) {
@@ -331,23 +421,24 @@ function adminState() {
   const list = [];
   players.forEach((p) => {
     const age = p.lastHb ? now - p.lastHb : 0;
-    const online = !!p.room && p.lastHb && age <= GONE_MS;
-    if (online) live++;
-    list.push({ pid: p.pid, name: p.name || '—', pf: p.pf, room: p.room || '', role: p.room ? (p.host ? 'host' : 'player') : '', status: !p.room ? 'idle' : (online ? 'online' : 'offline'), hbAge: p.lastHb ? age : null, seen: now - p.seen, ip: p.ip, banned: !!banOf(p.pid) });
+    const pAge = p.locT ? now - p.locT : 1e9, inRoom = !!p.room && p.lastHb && age <= GONE_MS;
+    const online = inRoom || (pAge < 75000 && !p.away);          /* النسخ القديمة ترسل نبضة الغرفة بس */
+    if (online) live++; else if (pAge < 1e9 && !p.room && now - p.seen > 180000) return;
+    list.push({ pid: p.pid, name: p.name || '—', pf: p.pf, room: p.room || '', role: p.room ? (p.host ? 'host' : 'player') : '', status: online ? 'online' : (p.away && pAge < 180000) ? 'away' : p.room ? 'offline' : 'idle', loc: p.loc || null, ver: p.ver || '', hbAge: Math.min(p.lastHb ? age : 1e12, pAge) > 1e8 ? null : Math.min(p.lastHb ? age : 1e12, pAge), seen: now - p.seen, ip: p.ip, banned: !!banOf(p.pid) });
   });
   list.sort((a, b) => (a.status === 'online' ? 0 : 1) - (b.status === 'online' ? 0 : 1) || a.seen - b.seen);
   const bl = [];
   bans.forEach((b, pid) => { if (banOf(pid)) bl.push({ pid, name: b.name || '', reason: b.reason, until: b.until, at: b.at }); });
-  const day = 86400000, ul = []; let ua = 0, uw = 0, un = 0, u24 = 0, u7 = 0;
+  const day = 86400000, ul = []; let ua = 0, up = 0, uw = 0, un = 0, u24 = 0, u7 = 0;
   users.forEach((u, pid) => {
-    if (u.pf === 'apk') ua++; else uw++;
+    if (u.pf === 'apk') ua++; else if (u.pf === 'play') up++; else uw++;
     if (now - (u.f || 0) < day) un++;
     if (now - (u.l || 0) < day) u24++;
     if (now - (u.l || 0) < 7 * day) u7++;
-    ul.push({ pid, name: u.n || '—', pf: u.pf, f: u.f || 0, l: u.l || 0 });
+    ul.push({ pid, name: u.n || '—', pf: u.pf, f: u.f || 0, l: u.l || 0, w: u.w || null });
   });
   ul.sort((a, b) => b.l - a.l);
-  return { users: { total: users.size, apk: ua, web: uw, new24: un, act24: u24, act7: u7, list: ul.slice(0, 200) }, stats: { players: live, rooms: rms, uptime: Math.floor((now - STARTED_AT) / 1000), server: 'ok', db: { configured: DB.on, ok: DB.ok, err: DB.err } }, players: list, bans: bl };
+  return { users: { total: users.size, apk: ua, play: up, web: uw, new24: un, act24: u24, act7: u7, list: ul.slice(0, 200) }, stats: { players: live, rooms: rms, uptime: Math.floor((now - STARTED_AT) / 1000), server: 'ok', db: { configured: DB.on, ok: DB.ok, err: DB.err } }, players: list, bans: bl };
 }
 function adminRoute(req, res, u) {
   const p = u.pathname;
@@ -375,7 +466,30 @@ function adminRoute(req, res, u) {
   if (p === '/admin/api/state' && req.method === 'GET') return jsonOut(res, 200, Object.assign({ ok: true }, adminState()));
   if (req.method === 'POST' && req.headers['x-admin'] !== '1') return jsonOut(res, 403, { ok: false, error: 'csrf' });
   if (p === '/admin/api/prof' && req.method === 'GET') {
-    return profGet(cleanPid(u.query.pid), (e, o) => jsonOut(res, 200, e ? { ok: false } : { ok: true, has: o ? 1 : 0, n: o && o.n, av: o ? cleanAv(o.av) : 0, st: o && o.st, t: o && o.t }));
+    return profGet(cleanPid(u.query.pid), (e, o) => jsonOut(res, 200, e ? { ok: false } : { ok: true, has: o ? 1 : 0, n: o && o.n, av: o ? cleanAv(o.av) : 0, st: o && o.st, t: o && o.t, m: (o && o.m) || [], dv: o && o.d ? 1 : 0, un: (users.get(cleanPid(u.query.pid)) || {}).n || '' }));
+  }
+  /* تبديل بيانات لاعبين: الاسم والصورة والإحصائيات والتصنيف وسجل المباريات. الأرقام ما تتغير */
+  if (p === '/admin/api/swap' && req.method === 'POST') {
+    return readJson(req, (b) => {
+      const x = cleanPid(b && b.a), y = cleanPid(b && b.b), ok = /^MJ-[A-Z0-9]{8}$/;
+      if (!ok.test(x) || !ok.test(y) || x === y) return jsonOut(res, 400, { ok: false, error: 'bad_pid' });
+      if (!DB.on) return jsonOut(res, 200, { ok: false, error: 'db_not_configured' });
+      const bad = () => jsonOut(res, 502, { ok: false, error: 'db_failed' });
+      profGet(x, (e, p1) => { if (e) return bad(); profGet(y, (e2, p2) => {
+        if (e2) return bad(); const u1 = users.get(x), u2 = users.get(y);
+        if ((!p1 && !u1) || (!p2 && !u2)) return jsonOut(res, 404, { ok: false, error: !p1 && !u1 ? 'no_a' : 'no_b' });
+        p1 = p1 || { n: u1.n || '', av: 0, st: {} }; p2 = p2 || { n: u2.n || '', av: 0, st: {} };
+        const f = Date.now(), mk = (own, d) => ({ n: d.n || '', av: d.av || 0, st: d.st || {}, m: d.m || [], x: own.x || '', d: own.d || '', h: own.h, f, t: f });
+        const a1 = mk(p1, p2), a2 = mk(p2, p1);
+        dbCmd(['MSET', profKey(x), JSON.stringify(a1), profKey(y), JSON.stringify(a2)], (e3) => {
+          if (e3) return bad();
+          [x, y].forEach((k) => dbCmd(['EXPIRE', profKey(k), String(PROF_TTL)], () => {}));
+          FORCE.set(x, f); FORCE.set(y, f); if (FORCE.size > 5000) FORCE.delete(FORCE.keys().next().value);
+          [[x, a1], [y, a2]].forEach((z) => { const uu = users.get(z[0]); if (uu) { uu.n = z[1].n; usersDirty.add(z[0]); } const pp = players.get(z[0]); if (pp) pp.name = z[1].n; });
+          jsonOut(res, 200, { ok: true });
+        });
+      }); });
+    });
   }
   if (p === '/admin/api/profdel' && req.method === 'POST') {
     return readJson(req, (b) => { const pid = cleanPid(b && b.pid); if (!pid) return jsonOut(res, 400, { ok: false }); profDel(pid, (e) => jsonOut(res, 200, { ok: !e })); });
@@ -412,7 +526,7 @@ function adminRoute(req, res, u) {
 
 function getRoom(code) {
   let r = rooms.get(code);
-  if (!r) { r = { clients: new Map(), hb: new Map(), hv: new Set(), bg: new Set(), gs: new Set(), host: '', hpz: 0, keep: null, kep: -1, kclaim: null, delT: null, tok: new Map() }; rooms.set(code, r); }
+  if (!r) { r = { clients: new Map(), hb: new Map(), hv: new Set(), bg: new Set(), gs: new Set(), lb: new Set(), lx: new Set(), lt: 0, host: '', hpz: 0, keep: null, kep: -1, kclaim: null, delT: null, tok: new Map() }; rooms.set(code, r); }
   return r;
 }
 function sendSSE(res, obj) { try { res.write('data: ' + JSON.stringify(obj) + '\n\n'); } catch (e) {} }
@@ -487,6 +601,11 @@ const server = http.createServer((req, res) => {
   }
 
   if (req.method === 'GET' && u.pathname === '/download') {
+    /* زر التحديث في نسخة هواوي: ينزل الملف على طول بدون صفحة */
+    if (u.query.apk === '1') {
+      const to = process.env.APK_URL || (fs.existsSync(path.join(__dirname, 'majabeed.apk')) ? '/majabeed.apk' : '');
+      if (to) { res.writeHead(302, { Location: to, 'Cache-Control': 'no-store' }); return res.end(); }
+    }
     const f = path.join(__dirname, 'download.html');
     const proto = String(req.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
     const site = proto + '://' + String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
@@ -573,20 +692,23 @@ const server = http.createServer((req, res) => {
     const b = banOf(pid);
     if (b) return jsonOut(res, 200, { ok: true, v: 2, ban: banInfo(b) }, CORS);
     /* الخروج من الغرفة ينفهم حتى لو قناته انقفلت قبل ما توصل الرسالة */
-    if (r && u.query.bye === '1') { if (tkOk(r, id, u.query.tk)) { r.hb.delete(id); r.gs.delete(id); r.bg.delete(id); vmEv(r, { m: 'ev', ev: 'bye', id: id }); } return jsonOut(res, 200, { ok: true, v: 2 }, CORS); }
+    if (r && u.query.bye === '1') { if (tkOk(r, id, u.query.tk)) { r.hb.delete(id); r.gs.delete(id); r.bg.delete(id); r.lb.delete(id); vmEv(r, { m: 'ev', ev: 'bye', id: id }); if (r.host === id) lobbyPass(r); } return jsonOut(res, 200, { ok: true, v: 2 }, CORS); }
     if (!r || !r.clients.has(id)) return jsonOut(res, 200, { ok: true, v: 2, room: 0 }, CORS);
     if (!tkOk(r, id, u.query.tk)) return jsonOut(res, 200, { ok: true, v: 2 }, CORS);
     const now = Date.now();
     r.hb.set(id, { t: now, gone: false, hbs: true }); r.hv.add(id);
     if (u.query.bg === '1') r.bg.add(id); else r.bg.delete(id);
+    if (u.query.lb === '1') r.lb.add(id);
     lastSet(pid, code, id);
     const isHost = u.query.h === '1';
+    /* رجع وهو يحسب نفسه المضيف، والضيافة انتقلت لغيره */
+    if (isHost && r.lx.has(id) && r.host !== id) { if (r.clients.has(id)) sendSSE(r.clients.get(id), { m: 'ev', ev: 'lbx', id: r.vm ? r.vm.vid : r.host }); return jsonOut(res, 200, { ok: true, v: 2 }, CORS); }
     if (isHost && !r.vm) {
       r.hpz = u.query.pz === '1' ? 1 : 0;
       if (r.host !== id) { const prev = r.host; r.host = id; if (prev) r.clients.forEach((cr, cid) => { if (cid !== id) sendSSE(cr, { m: 'ev', ev: 'nh', id: id }); }); }
     }
     if (r.gs.delete(id)) { r.clients.forEach((cr, cid) => { if (cid !== id) sendSSE(cr, { m: 'ev', ev: 'back', id: id }); }); vmEv(r, { m: 'ev', ev: 'back', id: id }); }
-    if (pid) touch(pid, { room: code, id: id, host: r.host === id, lastHb: now, name: clip(u.query.nm, 30) || undefined, pf: u.query.pf === 'apk' ? 'apk' : 'web', ip: ipOf(req) });
+    if (pid) touch(pid, { room: code, id: id, host: r.host === id, lastHb: now, name: clip(u.query.nm, 30) || undefined, pf: pfOf(u.query.pf), ip: ipOf(req) });
     return jsonOut(res, 200, { ok: true, v: 2 }, CORS);
   }
 
@@ -616,6 +738,8 @@ const server = http.createServer((req, res) => {
 
   /* بيانات اللاعب (الاسم والصورة والإحصائيات) محفوظة في Upstash برقمه، وما تنفتح إلا برقمه السري */
   if (u.pathname === '/prof') return profRoute(req, res, u);
+  if (u.pathname === '/dev') return devRoute(req, res, u);
+  if (u.pathname === '/pres') return presRoute(req, res, u);
 
   /* هل السيرفر يقدر يكون المضيف؟ */
   if (req.method === 'GET' && u.pathname === '/srvok') return jsonOut(res, 200, { ok: SRVHOST ? 1 : 0, build: SRVHOST ? SRVHOST.loadGame().build : 0 }, CORS);
@@ -688,7 +812,7 @@ const server = http.createServer((req, res) => {
     r.hb.set(id, { t: Date.now() + (r.hv.has(id) ? 2500 : 0), gone: false, hbs: r.hv.has(id) });
     r.bg.delete(id); lastSet(epid, code, id);
     if (r.gs.delete(id)) { r.clients.forEach((cr, cid) => { if (cid !== id) sendSSE(cr, { m: 'ev', ev: 'back', id: id }); }); vmEv(r, { m: 'ev', ev: 'back', id: id }); }
-    if (epid) touch(epid, { room: code, id: id, host: r.host === id, lastHb: Date.now(), name: clip(u.query.nm, 30) || undefined, pf: u.query.pf === 'apk' ? 'apk' : 'web', ip: ipOf(req) });
+    if (epid) touch(epid, { room: code, id: id, host: r.host === id, lastHb: Date.now(), name: clip(u.query.nm, 30) || undefined, pf: pfOf(u.query.pf), ip: ipOf(req) });
     if (old && old !== res) { try { old.write('retry: 600000\n\n'); old.end(); } catch (e) {} }   /* نفس اللاعب رجع: نقفل الاتصال القديم بدون ما نعتبره طلع */
     const ping = setInterval(() => { try { res.write(':ping\n\n'); } catch (e) {} }, 10000);
     res.on('close', () => {
