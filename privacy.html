@@ -17,7 +17,7 @@ body.en #ar{display:none}body.en #en{display:block}
 </style></head><body><main>
 <div class="lg"><button id="bar" class="on">العربية</button><button id="ben">English</button></div>
 <div id="ar" lang="ar" dir="rtl"><h1>سياسة الخصوصية</h1>
-<div class="d">لعبة «المجابيد» - آخر تحديث: 24 ديسمبر 2026</div>
+<div class="d">لعبة «المجابيد» - آخر تحديث: 27 ديسمبر 2026</div>
 
 <p>«المجابيد» لعبة ورق خليجية يمكن لعبها ضد الكمبيوتر أو مع الأصدقاء عبر الإنترنت. نوضح هنا ما نجمعه وكيف نستخدمه.</p>
 
@@ -36,35 +36,48 @@ body.en #ar{display:none}body.en #en{display:block}
 <li><b>النشاط داخل اللعبة:</b> عند فتح اللعبة وأنت متصل بالإنترنت يصل للسيرفر مكانك فيها (أي قائمة، أو مباراة ضد الكمبيوتر ومستواها، أو غرفة وأسماء من معك) لمعرفة المتصلين وحل المشاكل. ويُحفظ آخر مكان.</li>
 <li><b>سجل المباريات:</b> آخر 40 مباراة: التاريخ والنتيجة والطور والمستوى ومدة اللعب، ورمز الغرفة وأسماء اللاعبين الذين لعبوا معك.</li>
 <li><b>معرّف الجهاز (أندرويد):</b> نقرأ معرّف أندرويد الخاص بتطبيقنا (Android ID) ونحفظه مشفّرًا بطريقة لا تُعكس، لغرض واحد: أن يرجع لك رقم اللاعب وبياناتك إذا حذفت اللعبة ثم ثبّتها من جديد. لا نستخدمه للإعلانات. يُحذف تلقائيًا بعد سنتين من عدم الاستخدام، أو عند حذف بياناتك.</li>
+<li><b>لوحة الصدارة (ظاهرة للجميع):</b> إذا كتبت اسمًا ولعبت 5 مباريات أو أكثر، يظهر اسمك ورقم صورتك الرمزية وعدد مبارياتك وفوزك في لوحة الصدارة لكل اللاعبين. الصور التي تختارها من معرضك لا تظهر فيها. إذا لا ترغب بظهور اسمك راسلنا أو غيّر اسمك.</li>
+<li><b>قائمة «اخوياي»:</b> أسماء من لعبت معهم ونتائجكم، تُحفظ على جهازك ونسخة منها مع بياناتك على الخادم حتى لا تضيع.</li>
+<li><b>تقارير الأعطال:</b> إذا توقفت اللعبة أو حصل خطأ، يُرسل للمطوّر تلقائيًا وصف العطل ونوع الجهاز وإصدار النظام والمتصفح وإصدار اللعبة ومكان حدوثه واسم اللاعب ورقمه ورمز الغرفة، لإصلاح المشكلة فقط.</li>
 <li>رمز الغرفة وحركات اللعب اللازمة لتشغيل المباراة.</li>
 <li>عنوان الشبكة (IP)، ويُستخدم فقط لحماية اللعبة ومنع الإساءة والتخريب.</li>
 </ul>
 <p>وتُحفظ في قاعدة بيانات (Upstash) حتى لا تضيع: رقم اللاعب، والاسم، والصورة الرمزية، والإحصائيات (المباريات والفوز والخسارة والتصنيف)، وسجل المباريات، والإعدادات، ومعرّف الجهاز المشفّر، ونوع النسخة، وتاريخ أول وآخر ظهور. الاسم والصورة والإحصائيات وسجل المباريات تُحذف تلقائيا بعد سنة من عدم فتح اللعبة. لا نحفظ عنوان الشبكة (IP) في قاعدة البيانات.</p>
 <p>وتتصل اللعبة بالخادم عند تشغيلها لتعرف هل لك غرفة ترجع لها، وهل فيه تحديث.</p>
 
-<h2>3. الإعلانات</h2>
+<h2>3. اللعب مع الأصدقاء بدون إنترنت (أندرويد)</h2>
+<p>في هذا الوضع تتصل الجوالات ببعضها مباشرة عبر شبكة واي فاي ينشئها جوال صاحب الغرفة، ولا يمر اللعب على خادمنا. تطلب اللعبة هذه الأذونات فقط عند استخدامه:</p>
+<ul>
+<li><b>الكاميرا:</b> لقراءة باركود الغرفة. لا نصوّر ولا نحفظ ولا نرسل أي صورة.</li>
+<li><b>الأجهزة القريبة (أندرويد 13 وأحدث):</b> لفتح شبكة الغرفة والاتصال بها.</li>
+<li><b>الموقع (أندرويد 12 وأقدم):</b> يشترطه النظام لفتح شبكة الواي فاي. اللعبة لا تقرأ موقعك ولا تحفظه ولا ترسله.</li>
+</ul>
+
+<h2>4. الإعلانات</h2>
 <p>نسخة أندرويد تعرض إعلانات من Google AdMob. قد تجمع Google معرّف الإعلانات في جهازك وبيانات تقنية أخرى لعرض الإعلانات وقياس أدائها، وفق <a href="https://policies.google.com/privacy">سياسة خصوصية Google</a>. يمكنك التحكم بمعرّف الإعلانات أو إعادة ضبطه من إعدادات جهازك.</p>
 
-<h2>4. الصور</h2>
+<p><b>إعلانات الموقع:</b> قد يعرض موقع mjabeed.pages.dev إعلانات من Google AdSense. تستخدم Google وغيرها من مزوّدي الإعلانات ملفات تعريف الارتباط (الكوكيز) لعرض الإعلانات حسب زياراتك السابقة لهذا الموقع أو مواقع أخرى. تقدر توقف الإعلانات المخصصة من <a href="https://adssettings.google.com">إعدادات الإعلانات في Google</a>، وتعرف أكثر من صفحة <a href="https://policies.google.com/technologies/partner-sites">كيف تستخدم Google بيانات المواقع</a>. وتقدر تمنع الكوكيز أو تحذفها من إعدادات متصفحك.</p>
+
+<h2>5. الصور</h2>
 <p>إذا اخترت صورة من معرض جهازك كصورة رمزية، تُصغَّر أولا، ثم تُرسل للخادم عند اللعب أونلاين ليراها اللاعبون الذين معك في الغرفة، وتُحفظ مع بياناتك حتى تغيّرها أو تُحذف تلقائيا. لا نصل لأي صورة ثانية في جهازك.</p>
 
-<h2>5. مشاركة البيانات</h2>
-<p>لا نبيع بياناتك. لا نشاركها مع أي جهة سوى مزوّدي الخدمة اللازمين لتشغيل اللعبة (Render لاستضافة الخادم، وUpstash لقاعدة البيانات، وTelegram لاستقبال البلاغات، وخدمة الإعلانات Google AdMob).</p>
+<h2>6. مشاركة البيانات</h2>
+<p>لا نبيع بياناتك. لا نشاركها مع أي جهة سوى مزوّدي الخدمة اللازمين لتشغيل اللعبة (Render لاستضافة الخادم، وUpstash لقاعدة البيانات، وCloudflare لاستضافة الموقع، وTelegram لاستقبال البلاغات وتقارير الأعطال، وخدمات الإعلانات Google AdMob وGoogle AdSense).</p>
 
-<h2>6. الأطفال</h2>
+<h2>7. الأطفال</h2>
 <p>اللعبة موجهة لعامة الجمهور ولا نجمع عمدا بيانات شخصية تعريفية عن الأطفال. لا نطلب الاسم الحقيقي أو البريد أو رقم الجوال. إذا رأيت أن بيانات طفل وصلتنا، راسلنا لحذفها.</p>
 
-<h2>7. حذف بياناتك</h2>
+<h2>8. حذف بياناتك</h2>
 <p>لحذف بياناتك المحلية احذف اللعبة أو امسح بياناتها من إعدادات الجهاز. حذف اللعبة لا يحذف نسخة الخادم، وترجع لك إذا ثبّتها من جديد على نفس الجهاز. وبيانات الخادم تُحذف تلقائيا بعد المدد المذكورة أعلاه، وتقدر تغيّر اسمك وصورتك من الإعدادات في أي وقت. ولأي استفسار أو طلب يخص بياناتك راسلنا على البريد أدناه مع ذكر رقم اللاعب الظاهر في الإعدادات.</p>
 
-<h2>8. التواصل</h2>
+<h2>9. التواصل</h2>
 <p>لأي استفسار عن الخصوصية: <a href="mailto:aljhnytrky51@gmail.com">aljhnytrky51@gmail.com</a></p>
 
-<h2>9. تغيير السياسة</h2>
+<h2>10. تغيير السياسة</h2>
 <p>قد نحدّث هذه السياسة، وسيظهر تاريخ آخر تحديث أعلى الصفحة.</p>
 </div>
 <div id="en" lang="en" dir="ltr"><h1>Privacy Policy</h1>
-<div class="d">Majabeed card game - Last updated: December 24, 2026</div>
+<div class="d">Majabeed card game - Last updated: December 27, 2026</div>
 
 <p>Majabeed is a Gulf-style card game you can play against the computer or online with friends. This policy explains what we collect and how we use it.</p>
 
@@ -83,31 +96,44 @@ body.en #ar{display:none}body.en #en{display:block}
 <li><b>In-game activity:</b> while the game is open and connected, the server receives where you are in it (which menu, a match against the computer and its level, or a room and the names of the players with you), used to see who is online and to fix problems. The last place is stored.</li>
 <li><b>Match history:</b> your last 40 matches: date, result, mode, level and duration, plus the room code and the names of the players who played with you.</li>
 <li><b>Device identifier (Android):</b> we read the Android ID that is specific to our app and store it only as an irreversible hash, for one purpose: to give you back your player ID and data if you uninstall and reinstall the game. It is not used for advertising. It is deleted automatically after two years without use, or when your data is deleted.</li>
+<li><b>Leaderboard (public):</b> if you set a name and play 5 matches or more, your name, built-in avatar number, matches played and wins appear in a leaderboard visible to all players. Photos you pick from your gallery are never shown there. If you do not want to appear, contact us or change your name.</li>
+<li><b>Friends list:</b> the names of players you played with and your results against them, stored on your device with a copy kept with your data on the server so it is not lost.</li>
+<li><b>Crash reports:</b> if the game stops or an error occurs, a description of the error, device type, system and browser version, game version, where it happened, your player name and ID and the room code are sent to the developer automatically, only to fix the problem.</li>
 <li>The room code and the game moves needed to run the match.</li>
 <li>Your network address (IP), used only to protect the game and prevent abuse.</li>
 </ul>
 <p>So that they are not lost, we store in a database (Upstash): your player ID, name, avatar, statistics (matches, wins, losses, rating), match history, settings, hashed device identifier, version type, and first and last seen dates. The name, avatar, statistics and match history are deleted automatically after one year without opening the game. IP addresses are not stored in the database.</p>
 <p>On launch the game contacts the server with your player ID to check whether you have a room to return to and whether an update is available.</p>
 
-<h2>3. Ads</h2>
+<h2>3. Playing with friends offline (Android)</h2>
+<p>In this mode phones connect directly to each other over a Wi-Fi network created by the host's phone, and the match does not go through our server. The game asks for these permissions only when you use it:</p>
+<ul>
+<li><b>Camera:</b> to scan the room QR code. We do not take, save or send any picture.</li>
+<li><b>Nearby devices (Android 13 and later):</b> to open and join the room's network.</li>
+<li><b>Location (Android 12 and earlier):</b> required by the system to open a Wi-Fi network. The game does not read, store or send your location.</li>
+</ul>
+
+<h2>4. Ads</h2>
 <p>The Android version shows ads from Google AdMob. Google may collect your device's advertising ID and other technical data to serve and measure ads, as described in the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>. You can control or reset your advertising ID in your device settings.</p>
 
-<h2>4. Photos</h2>
+<p><b>Website ads:</b> mjabeed.pages.dev may show ads from Google AdSense. Third-party vendors, including Google, use cookies to serve ads based on your prior visits to this website or other websites. You can opt out of personalized advertising in <a href="https://adssettings.google.com">Google Ads Settings</a> and read <a href="https://policies.google.com/technologies/partner-sites">how Google uses information from sites that use its services</a>. You can also block or delete cookies in your browser settings.</p>
+
+<h2>5. Photos</h2>
 <p>If you pick a photo from your gallery as your avatar, it is first reduced in size, then sent to the server when you play online so the players in your room can see it, and saved with your data until you change it or it is deleted automatically. We do not access any other photo on your device.</p>
 
-<h2>5. Data sharing</h2>
-<p>We do not sell your data. We share it only with the service providers needed to run the game (Render for server hosting, Upstash for the database, Telegram for receiving reports, and Google AdMob for ads).</p>
+<h2>6. Data sharing</h2>
+<p>We do not sell your data. We share it only with the service providers needed to run the game (Render for server hosting, Upstash for the database, Cloudflare for website hosting, Telegram for receiving reports and crash reports, and Google AdMob and Google AdSense for ads).</p>
 
-<h2>6. Children</h2>
+<h2>7. Children</h2>
 <p>The game is intended for a general audience, and we do not knowingly collect personally identifiable information from children. We never ask for your real name, email or phone number. If you believe a child's data has reached us, contact us and we will delete it.</p>
 
-<h2>7. Deleting your data</h2>
+<h2>8. Deleting your data</h2>
 <p>To delete your local data, uninstall the game or clear its data in your device settings. Deleting the game does not delete the server copy, which comes back if you reinstall on the same device. Server data is deleted automatically after the periods stated above, and you can change your name and avatar in Settings at any time. For any question or request about your data, email us at the address below and include the player ID shown in Settings.</p>
 
-<h2>8. Contact</h2>
+<h2>9. Contact</h2>
 <p>For any privacy question: <a href="mailto:aljhnytrky51@gmail.com">aljhnytrky51@gmail.com</a></p>
 
-<h2>9. Changes to this policy</h2>
+<h2>10. Changes to this policy</h2>
 <p>We may update this policy, and the date of the latest update will appear at the top of the page.</p>
 </div>
 </main><script>

@@ -52,6 +52,7 @@ td.id{font-family:Consolas,monospace;direction:ltr;text-align:right;color:#a9c7f
 .act{display:flex;gap:6px}
 .empty{padding:26px;text-align:center;color:var(--m)}
 .note{background:#2a210b;border:1px solid #6b5118;color:#f2d38a;border-radius:10px;padding:10px 14px;margin-bottom:16px;font-size:13.5px}
+.bw{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 10px}.bw label{display:flex;align-items:center;gap:6px;margin:0;padding:9px 12px;border:1px solid #d4af3766;border-radius:10px;cursor:pointer}.bw input{width:18px;height:18px;margin:0}
 /* نافذة الحظر */
 #mod,#pfm{position:fixed;inset:0;background:#000a;display:flex;align-items:center;justify-content:center;padding:16px;z-index:20}
 .mbox{width:100%;max-width:400px;background:var(--p);border:1px solid var(--b);border-radius:14px;padding:20px}
@@ -122,7 +123,7 @@ td.loc{white-space:normal;min-width:190px;line-height:1.55}
   <section>
    <h2>المحظورون <span id="bcount"></span></h2>
    <div class="tw"><table>
-    <thead><tr><th>رقم اللاعب</th><th>الاسم</th><th>السبب</th><th>المدة</th><th>تاريخ الحظر</th><th>إجراءات</th></tr></thead>
+    <thead><tr><th>رقم اللاعب</th><th>الاسم</th><th>السبب</th><th>من وش</th><th>المدة</th><th>تاريخ الحظر</th><th>إجراءات</th></tr></thead>
     <tbody id="bt"></tbody>
    </table></div>
   </section>
@@ -133,6 +134,8 @@ td.loc{white-space:normal;min-width:190px;line-height:1.55}
  <div class="mbox">
   <h3>حظر لاعب</h3><p id="mid"></p>
   <label for="mr">سبب الحظر (يظهر للاعب)</label><input id="mr" maxlength="200" placeholder="مثال: إساءة أو غش">
+  <label>محظور من وش؟ (اختر واحد أو أكثر)</label>
+  <div class="bw"><label><input type="checkbox" id="bw1" checked> أونلاين</label><label><input type="checkbox" id="bw2"> بدون نت</label><label><input type="checkbox" id="bw4"> مع الكمبيوتر</label></div>
   <label for="md">مدة الحظر</label>
   <select id="md"><option value="0">دائم</option><option value="1">يوم واحد</option><option value="3">3 أيام</option><option value="7">7 أيام</option><option value="30">30 يومًا</option></select>
   <div class="mrow"><button class="btn bad" id="mok">تأكيد الحظر</button><button class="btn" id="mno">إلغاء</button></div>
@@ -207,7 +210,7 @@ function locT(l){if(!l)return '—';var wi=(l.wi||[]).length?' مع: '+l.wi.join
  if(l.w=='load')return 'شاشة التحميل';if(l.w=='wel')return 'الشاشة الترحيبية (لاعب جديد)';if(l.w=='tut')return 'يلعب القيم التعليمي';
  if(l.w=='lobby')return 'داخل غرفة '+(l.rm||'')+' (ما بدت)'+wi;
  if(l.w=='solo')return (l.ov?'شاشة النتيجة، كمبيوتر: ':'يلعب مع الكمبيوتر: ')+(LV[l.lv]||'؟')+' · '+(l.md?'سريع':'عادي')+(l.vs==1?' · واحد ضد واحد':'');
- if(l.w=='room')return (l.sp?'جمهور في غرفة ':l.ov?'شاشة النتيجة، غرفة ':'يلعب في غرفة ')+(l.rm||'')+' · '+(l.md?'سريع':'عادي')+(l.lv!=null&&!wi?' · بوتات '+LV[l.lv]:'')+wi;
+ if(l.w=='room')return (l.sp?'جمهور في غرفة ':l.ov?'شاشة النتيجة، غرفة ':'يلعب في غرفة ')+(l.rm||'')+' · '+(l.md?'سريع':'عادي')+(l.lv!=null?' · صعوبة '+LV[l.lv]:'')+wi;
  return PGS[l.p]||'القوائم'}
 function row(c,a,b){if(b==null||b==='')return;var p=el('p');p.appendChild(el('span','',a));p.appendChild(el('b','',String(b)));c.appendChild(p)}
 function mtype(h){return h.k=='r'?'غرفة '+(h.rm||''):h.k=='c'?'كمبيوتر: '+(LV[h.lv]||'؟'):'مباراة قديمة'}
@@ -216,7 +219,7 @@ function drawM(c,m){c.appendChild(el('h3','mh','سجل المباريات ('+m.l
  m.forEach(function(h){var x=el('div','mt'),r=el('div','r'),w=h.a>h.b?['فوز','ok']:h.a<h.b?['خسارة','bad']:['تعادل','warn'];r.appendChild(tag(w[0],w[1]));
   var g=el('div','g',h.a+' ضد '+h.b+' · '+mtype(h));g.appendChild(el('small','',fdate(h.d)));r.appendChild(g);
   var b=el('button','btn','عرض'),d=el('div','d');b.onclick=function(){b.textContent=x.classList.toggle('op')?'إخفاء':'عرض'};r.appendChild(b);x.appendChild(r);
-  row(d,'نوع المباراة',mtype(h));if(h.k=='r'&&(h.bt||[]).indexOf(1)>=0)row(d,'مستوى البوتات',LV[h.lv]);row(d,'الطور',h.mode?'سريع (300)':'عادي');row(d,'الفرق',(h.tn||[]).join(' ضد '));
+  row(d,'نوع المباراة',mtype(h));if(h.k=='r')row(d,'صعوبة الغرفة',LV[h.lv]||'ما انحفظت');row(d,'الطور',h.mode?'سريع (300)':'عادي');row(d,'الفرق',(h.tn||[]).join(' ضد '));
   row(d,'خويه',h.vs==1?'واحد ضد واحد':mwho(h,2));row(d,'الخصوم',[mwho(h,1),mwho(h,3)].filter(Boolean).join(' و '));row(d,'مدة اللعب',h.dur?Math.floor(h.dur/60)+' د '+h.dur%60+' ث':'');row(d,'أكبر كومة',h.big);x.appendChild(d);c.appendChild(x)})}
 function drawPlayers(a){
  var b=$('pt');b.textContent='';$('pcount').textContent=a.length?('('+a.length+')'):'';
@@ -258,18 +261,19 @@ $('swn').onclick=function(){$('swm').classList.add('hide')};
 $('swy').onclick=function(){var b=$('swy');b.disabled=true;api('swap',{a:SW[0],b:SW[1]}).then(function(j){b.disabled=false;$('swm').classList.add('hide');toast(j.ok?'تم التبديل. يوصلهم أول ما يكونون بالقائمة':j.error=='no_a'?'الرقم الأول ما له بيانات':j.error=='no_b'?'الرقم الثاني ما له بيانات':'فشل التبديل');if(j.ok){$('sa').value='';$('sb').value=''}poll()}).catch(function(){b.disabled=false;toast('تعذر الاتصال')})};
 function drawBans(a){
  var b=$('bt');b.textContent='';$('bcount').textContent=a.length?('('+a.length+')'):'';
- if(!a.length){var r=el('tr');var c=el('td','empty','لا يوجد محظورون');c.colSpan=6;r.appendChild(c);b.appendChild(r);return}
+ if(!a.length){var r=el('tr');var c=el('td','empty','لا يوجد محظورون');c.colSpan=7;r.appendChild(c);b.appendChild(r);return}
  a.forEach(function(x){
   var r=el('tr');
-  td(r,x.pid,'id');td(r,x.name||'—');td(r,x.reason||'—');
+  td(r,x.pid,'id');td(r,x.name||'—');td(r,x.reason||'—');td(r,bwT(x.w));
   var m=td(r);m.appendChild(x.until?tag('حتى '+fdate(x.until),'warn'):tag('دائم','bad'));
   td(r,x.at?fdate(x.at):'—');
   var ac=td(r);var u=el('button','btn okb','فك الحظر');u.onclick=function(){unban(x.pid)};ac.appendChild(u);b.appendChild(r)})}
-function openBan(pid,name){banPid=pid;banName=name||'';$('mid').textContent=(banName?banName+' · ':'')+pid;$('mr').value='';$('md').value='0';$('mod').classList.remove('hide');$('mr').focus()}
+function bwT(w){w=w||1;return w==7?'كل شي':[w&1?'أونلاين':'',w&2?'بدون نت':'',w&4?'مع الكمبيوتر':''].filter(Boolean).join(' + ')}
+function openBan(pid,name){[1,2,4].forEach(function(k){$('bw'+k).checked=k==1});banPid=pid;banName=name||'';$('mid').textContent=(banName?banName+' · ':'')+pid;$('mr').value='';$('md').value='0';$('mod').classList.remove('hide');$('mr').focus()}
 $('mno').onclick=function(){$('mod').classList.add('hide')};
 $('mok').onclick=function(){
- var b=$('mok');b.disabled=true;
- api('ban',{pid:banPid,name:banName,reason:$('mr').value,days:+$('md').value}).then(function(j){b.disabled=false;$('mod').classList.add('hide');toast(j.ok?(j.warn?'تم الحظر (مؤقت: القاعدة غير مربوطة)':'تم الحظر'):'فشل الحظر: تحقق من قاعدة البيانات');poll()}).catch(function(){b.disabled=false;toast('تعذر الاتصال')})};
+ var b=$('mok'),w=($('bw1').checked?1:0)|($('bw2').checked?2:0)|($('bw4').checked?4:0);if(!w){toast('اختر من وش ينحظر');return}b.disabled=true;
+ api('ban',{pid:banPid,w:w,name:banName,reason:$('mr').value,days:+$('md').value}).then(function(j){b.disabled=false;$('mod').classList.add('hide');toast(j.ok?(j.warn?'تم الحظر (مؤقت: القاعدة غير مربوطة)':'تم الحظر'):'فشل الحظر: تحقق من قاعدة البيانات');poll()}).catch(function(){b.disabled=false;toast('تعذر الاتصال')})};
 api('state').then(function(j){if(j._s!=401&&j.ok)showApp()}).catch(function(){});
 })();
 </script>
