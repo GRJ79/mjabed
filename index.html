@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0805">
 <title>المجابيد — لعبة ورق جماعية | تحميل</title>
-<meta name="description" content="العب المجابيد مع أهلك وأخوياك من أي مكان: غرف خاصة، لعب ضد الكمبيوتر، وبدون إعلانات مزعجة. حمّل اللعبة لأندرويد أو العب من المتصفح.">
+<meta name="description" content="العب المجابيد مع أهلك وأخوياك من أي مكان: غرف خاصة، لعب ضد الكمبيوتر، وبدون إعلانات مزعجة. حمّل اللعبة لأندرويد.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="المجابيد — لعبة ورق جماعية">
-<meta property="og:description" content="العب مع أخوياك أونلاين أو ضد الكمبيوتر. حمّلها الحين لأندرويد أو آيفون.">
+<meta property="og:description" content="العب مع أخوياك أونلاين أو ضد الكمبيوتر. حمّلها الحين لأندرويد.">
 <meta property="og:image" content="https://grj79.github.io/mjabed/dl-og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon-192.png">
@@ -61,13 +61,21 @@ footer{text-align:center;color:#8f8260;font-size:13px;padding:30px 0 calc(env(sa
 .share{margin-top:14px;display:flex;gap:10px;flex-wrap:wrap}
 .share button{font:700 14px 'Cairo';padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:#1b150b;color:var(--g1);cursor:pointer}
 @media(max-width:760px){.hero{grid-template-columns:1fr;text-align:center}.hero .logo{order:-1;max-width:420px;margin:0 auto}.btns{margin:0 auto}.share{justify-content:center}}
-#wake{position:fixed;inset:0;z-index:99;display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;background:radial-gradient(ellipse at center,#2a1c08,#050403 80%);text-align:center;padding:24px}
-#wake .sp{width:62px;height:62px;border-radius:50%;border:5px solid #d4af3744;border-top-color:#ffd45a;animation:sp 1s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-#wake b{font:900 24px 'Cairo',Tahoma;color:#ffe9a0}#wake span{color:#d6c595;font-size:15px;max-width:340px}
-#wake button{margin-top:6px;font:700 15px 'Cairo',Tahoma;padding:10px 20px;border-radius:12px;border:1.5px solid var(--line);background:#1b150b;color:var(--g1);cursor:pointer}
-.btn.yt{background:linear-gradient(135deg,#ff3b30,#c4000b);color:#fff;border:0;box-shadow:0 0 22px #ff2d2d66,0 6px 18px #0008}
-.ytnote{display:none;margin:2px 0 4px;font-size:13.5px;color:#f1dc94;text-align:center;line-height:1.7}
+/* الموقع الجديد */
+.new{text-align:center;padding:4px 0 6px}
+.new strong{display:block;font:900 clamp(30px,8.6vw,38px)/1.3 'Cairo',Tahoma;color:#fff3c4;text-shadow:0 2px 12px #000}
+.arw{display:block;width:58px;height:75px;margin:6px auto 12px;fill:#ffd45a;stroke:#5a3608;stroke-width:3;stroke-linejoin:round;filter:drop-shadow(0 0 14px #ffcf4a);animation:arw .8s ease-in-out infinite alternate}
+@keyframes arw{from{transform:translateY(-9px)}to{transform:translateY(7px)}}
+.go{position:relative;display:flex;align-items:center;justify-content:center;min-height:92px;padding:10px 18px;border-radius:24px;overflow:hidden;font:900 clamp(25px,7.2vw,31px)/1.3 'Cairo',Tahoma;color:#2a1602;background:linear-gradient(180deg,#fff0b0,#ffd45a 38%,#eda21c);border:3px solid #fff6d2;box-shadow:0 7px 0 #8a5a08,0 0 34px #ffcf4acc,0 16px 34px #000b;animation:glow 1.5s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 7px 0 #8a5a08,0 0 20px #ffcf4a88,0 16px 34px #000b}to{box-shadow:0 7px 0 #8a5a08,0 0 56px #ffdc6eff,0 16px 34px #000b}}
+.go i{position:absolute;top:-20%;bottom:-20%;left:0;width:38%;background:linear-gradient(90deg,#fff0,#ffffffe6,#fff0);transform:translateX(-160%) skewX(-20deg);animation:shine 2.1s ease-in-out infinite}
+@keyframes shine{0%,20%{transform:translateX(-160%) skewX(-20deg)}75%,100%{transform:translateX(420%) skewX(-20deg)}}
+.go span{position:relative}.go:active{transform:translateY(5px)}
+.new p{font-size:14px;line-height:1.7;color:#e9d9ad;margin:20px 0 0}.new p a{color:#ffd45a;text-decoration:underline;font-weight:700}
+body.and .new{display:none}
+body.ios #bAndroid,body.ios #install,body.ios .nav a[href="#install"]{display:none}
+@media(max-width:760px){body.ios .hero{padding-top:14px;gap:12px}body.ios .hero .logo{width:150px;border-radius:22px}body.ios .hero h1,body.ios .hero .pill,body.ios .hero h1+p{display:none}}
+@media(prefers-reduced-motion:reduce){.arw,.go,.go i{animation:none}}
 </style>
 </head>
 <body>
@@ -83,13 +91,16 @@ footer{text-align:center;color:#8f8260;font-size:13px;padding:30px 0 calc(env(sa
    <h1>المجابيد<br>تجمعنا على الورق</h1>
    <p>العب مع أخوياك وأهلك أونلاين في غرف خاصة، أو تحدّى الكمبيوتر بمستويات صعوبة مختلفة. بدون تسجيل وبدون إعلانات مزعجة.</p>
    <div class="btns" id="btns">
-    <!-- غيّر رابط الفيديو التالي إلى فيديو إخفاء شريط سفاري -->
-    <p class="ytnote" id="ytNote">عشان تاخذ أفضل تجربة من اللعبة شاهد هذا الشرح (30 ثانية)</p>
-    <a class="btn yt" id="bYt" href="https://www.youtube.com/watch?v=ldoPA1Z0d7k" target="_blank" rel="noopener" style="display:none"><span class="ic">▶️</span><span>مشاهدة الشرح على يوتيوب</span></a>
+    <!-- الآيفون والكمبيوتر: زر الموقع الجديد. الأندرويد: زر التحميل -->
+    <div class="new" id="bNew">
+     <strong>الموقع تحدّث!</strong>
+     <svg class="arw" viewBox="0 0 60 78" aria-hidden="true"><path d="M20 4h20v36h16L30 74 4 40h16z"/></svg>
+     <a class="go" href="https://mjabeed.pages.dev/"><i></i><span>روح للرابط الجديد</span></a>
+     <p>لعبت قبل؟ <a href="https://mjabed-1.onrender.com/">ادخل من هنا أول مرة</a> عشان ينتقل اسمك وإحصائياتك</p>
+    </div>
     <a class="btn" id="bAndroid" href="majabeed.apk" download="majabeed.apk"><span class="ic">🤖</span><span>تحميل لأندرويد<small>ملف APK مجاني</small></span></a>
-    <a class="btn alt" id="bPlay" href="#" onclick="return playNow(event)"><span class="ic">🌐</span><span>العب الحين من المتصفح<small>بدون تحميل</small></span></a>
    </div>
-   <div class="note" id="apkNote"></div><div class="note" id="srvChip">🟡 جاري تشغيل السيرفر…</div>
+   <div class="note" id="apkNote"></div>
    <div class="share"><button id="shareBtn">📤 شارك الرابط مع أخوياك</button><button id="copyBtn">🔗 نسخ الرابط</button></div>
   </div>
   <img class="logo" src="dl-icon.webp" alt="المجابيد" width="640" height="640">
@@ -128,15 +139,6 @@ footer{text-align:center;color:#8f8260;font-size:13px;padding:30px 0 calc(env(sa
      <li>اضغط «تثبيت»، ولو طلع تحذير Play Protect اختر <b>«تثبيت على أي حال»</b>.</li>
     </ol>
    </div>
-   <div class="box" id="boxIos">
-    <h3>🍎 آيفون: أفضل تجربة</h3>
-    <ol>
-     <li>افتح اللعبة في <b>Safari</b>.</li>
-     <li>اضغط <b dir="ltr">aA</b> في شريط العنوان.</li>
-     <li>اختر <b>«إخفاء شريط الأدوات»</b>.</li>
-     <li>لو حبيت ترجعه اضغط على الحافة العلوية للشاشة.</li>
-    </ol>
-   </div>
   </div>
  </section>
 
@@ -150,22 +152,13 @@ footer{text-align:center;color:#8f8260;font-size:13px;padding:30px 0 calc(env(sa
 
  <footer>Developed by Turki. All Rights Reserved © 2026</footer>
 </div>
-<div id="wake"><div class="sp"></div><b>جاري تشغيل اللعبة…</b><span id="wkt">السيرفر كان نايم وينشغل الحين. ممكن ياخذ حتى دقيقة، لا تقفل الصفحة.</span><button onclick="document.getElementById('wake').style.display='none'">إلغاء</button></div>
 <script>
-var GAME=window.MJGAME||'https://mjabed-1.onrender.com/',AWAKE=false;
-function pingSrv(){return fetch(GAME+'chk?room=ping',{cache:'no-store',mode:'cors'}).then(function(r){return r.text()}).then(function(t){return t=='ok'||t=='no'}).catch(function(){return false})}
-function chip(){var c=document.getElementById('srvChip');if(c)c.textContent=AWAKE?'🟢 السيرفر جاهز، اللعب فوري':'🟡 جاري تشغيل السيرفر… (ممكن ياخذ دقيقة)'}
-function warm(){pingSrv().then(function(ok){AWAKE=ok;chip()})}
-warm();setInterval(function(){if(!AWAKE)warm()},4000);
-function playNow(e){if(e)e.preventDefault();if(AWAKE){location.href=GAME;return false}
- var w=document.getElementById('wake');w.style.display='flex';var t0=Date.now();
- (function loop(){if(w.style.display!='flex')return;pingSrv().then(function(ok){if(ok){AWAKE=true;chip();location.href=GAME;return}var s=Math.round((Date.now()-t0)/1000);document.getElementById('wkt').textContent='السيرفر كان نايم وينشغل الحين… مضى '+s+' ثانية. لا تقفل الصفحة.';setTimeout(loop,2500)})})();return false}
 (function(){
  var ua=navigator.userAgent||'',isIos=/iPhone|iPad|iPod/i.test(ua),isAnd=/Android/i.test(ua);
  var apk=document.getElementById('bAndroid');
  if(apk.getAttribute('href')==='#'||apk.getAttribute('href')===''){apk.style.opacity='.55';apk.onclick=function(e){e.preventDefault();alert('رابط التحميل يجي قريبًا')};document.getElementById('apkNote').textContent='رابط تحميل أندرويد غير جاهز حاليًا.'}
- if(isIos){document.getElementById('bYt').style.display='flex';document.getElementById('ytNote').style.display='block';document.getElementById('boxIos').classList.add('hl');apk.style.display='none';}
- else if(isAnd){document.getElementById('boxAndroid').classList.add('hl');var bp=document.getElementById('bPlay');if(bp)bp.style.display='none'}
+ if(isIos||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)){document.body.classList.add('ios')}
+ else if(isAnd||/Harmony|HUAWEI/i.test(ua)){document.body.classList.add('and');document.getElementById('boxAndroid').classList.add('hl')}
  var url=location.href.split('#')[0];
  document.getElementById('copyBtn').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(function(){b.textContent='✅ تم النسخ'}).catch(function(){prompt('انسخ الرابط:',url)})};
  document.getElementById('shareBtn').onclick=function(){if(navigator.share)navigator.share({title:'المجابيد',text:'حمّل لعبة المجابيد وتعال العب معنا 🃏',url:url}).catch(function(){});else document.getElementById('copyBtn').click()};
